@@ -1,0 +1,2 @@
+cargo update --precise 0.10.0-rc.10 rsa
+cargo update --precise 0.7.0-pre.4 crypto-primes

@@ -1,0 +1,59 @@
+[package]
+name = "aella"
+version = { workspace = true }
+edition = { workspace = true }
+description = { workspace = true }
+resolver = "2"
+
+[features]
+ogr = []
+default = []
+
+[build-dependencies]
+chrono = "0.4.43"
+
+[dependencies]
+anyhow = { workspace = true }
+base64 = { workspace = true }
+bitflags = { workspace = true }
+byteorder = { workspace = true }
+bytes = { workspace = true }
+bytesize = { workspace = true }
+chrono = { workspace = true }
+clap = { version = "4.6.6", features = ["derive", "env", "cargo"] }
+crc32fast = "1.5.1"
+flate2 = "1.1.10"
+fslock = "0.2.1"
+futures-util = "0.3.34"
+hex = "0.4.3"
+lazy_static = { workspace = true }
+libsm = "0.6.1"
+log = { workspace = true }
+log4rs = { workspace = true }
+# mysql_async = { path = "/Users/lbk/mysql_async", features = ["binlog", "rustls-tls"]}
+mysql_async = { git = "https://github.com/liaobaikai/mysql_async.git", features = ["binlog", "rustls-tls"]}
+mysql_common = { version = "0.38.2", features = ["binlog"] }
+num_enum = { workspace = true }
+parking_lot = "0.12.5"
+pkcs8 = "0.11.0"
+rand.workspace = true
+regex = "1.13.1"
+rustls-pki-types = "1.15.1"
+serde = { version = "1.0.229", features = ["serde_derive"] }
+serde_json = "1.0.145"
+shellexpand = { version = "3.1.2", features = ["full"] }
+sqlparser = "0.62.0"
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tokio-rustls = "0.26.4"
+tokio-stream = "0.1.19"
+tokio-util = "0.7.19"
+toml = { workspace = true }
+uuid = { workspace = true }
+sysinfo = { workspace = true }
+saturating = "0.1.0"
+# ogrcc = {path = "../ogrcc", features = ["openEuler"]}
+rsa = { version = "0.9", features = ["sha1", "sha2"] }
+# 固定版本，否则提示报错
+sha1 = "0.10"
+sha2 = "0.10"

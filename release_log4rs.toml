@@ -1,0 +1,94 @@
+# https://docs.rs/log4rs/latest/log4rs/index.html
+
+refresh_rate = "5 seconds"
+
+[appenders.stdout]
+kind = "console"
+
+[appenders.stdout.encoder]
+pattern = "{d(%m %d %H:%M:%S%.3f)} {h({l:>5.5})} {i:>6} {({M}:{L}):5.5}: {m}{n}"
+
+
+################################ aella ################################
+
+[appenders.file]
+kind = "rolling_file"
+path = "$ENV{basedir}/logs/aella.log"
+
+[appenders.file.encoder]
+pattern = "{d(%m %d %H:%M:%S%.3f)} {h({l:>5.5})} {i:>6} {({M}:{L}):5.5}: {m}{n}"
+
+[appenders.file.policy.trigger]
+kind = "time"
+interval = "1 day"
+modulate = false
+max_random_delay = 0
+
+[appenders.file.policy.roller]
+kind = "fixed_window"
+pattern = "$ENV{basedir}/logs/archive/aella.{}.log"
+# 最大保存压缩文件数
+count = 999999
+# 压缩日志索引值起点
+base = 1
+
+################################ io_thread ################################
+
+[appenders.slave]
+kind = "rolling_file"
+path = "$ENV{basedir}/logs/aella.slave.log"
+
+[appenders.slave.encoder]
+pattern = "{d(%m %d %H:%M:%S%.3f)} {h({l:>5.5})} {i:>6} {({M}:{L}):5.5}: {m}{n}"
+# pattern = "{d(%m %d %H:%M:%S%.3f)} {h({l:>5.5})} {i:>6} {({M}:{L}):25.25}: {m}{n}"
+
+[appenders.slave.policy.trigger]
+kind = "time"
+interval = "1 day"
+modulate = false
+max_random_delay = 0
+
+[appenders.slave.policy.roller]
+kind = "fixed_window"
+pattern = "$ENV{basedir}/logs/archive/aella.slave.{}.log"
+# 最大保存压缩文件数
+count = 999999
+# 压缩日志索引值起点
+base = 1
+
+################################ binlog_dump ################################
+[appenders.dump]
+kind = "rolling_file"
+path = "$ENV{basedir}/logs/aella.dump.log"
+
+[appenders.dump.encoder]
+pattern = "{d(%m %d %H:%M:%S%.3f)} {h({l:>5.5})} {i:>6} {({M}:{L}):5.5}: {m}{n}"
+# pattern = "{d(%m %d %H:%M:%S%.3f)} {h({l:>5.5})} {i:>6} {({M}:{L}):25.25}: {m}{n}"
+
+[appenders.dump.policy.trigger]
+kind = "time"
+interval = "1 day"
+modulate = false
+max_random_delay = 0
+
+[appenders.dump.policy.roller]
+kind = "fixed_window"
+pattern = "$ENV{basedir}/logs/archive/aella.dump.{}.log"
+# 最大保存压缩文件数
+count = 999999
+# 压缩日志索引值起点
+base = 1
+
+[root]
+level = "info"
+appenders = [ "file" ]
+
+# [loggers."aella::rpl::slave"]
+# level = "info"
+# appenders = ["slave"]
+# additive = false
+
+# [loggers."aella::dump"]
+# level = "info"
+# appenders = ["dump"]
+# additive = false

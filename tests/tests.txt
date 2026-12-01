@@ -1,0 +1,605 @@
+STOP SLAVE;
+reset slave;
+set global binlog_file_cache_size=1048576;
+CHANGE MASTER TO
+MASTER_HOST='localhost',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=3311,
+MASTER_LOG_FILE='mysql-bin.000001',
+MASTER_LOG_POS=4;
+
+START SLAVE until master_gtid_pos = '0-1-11';
+show slave status\G
+
+-----------------
+
+
+---- 从头开始 复制
+----
+STOP SLAVE;
+reset slave;
+SET GLOBAL gtid_slave_pos='0-1-0';
+CHANGE MASTER TO
+MASTER_HOST='192.168.30.190',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4408,
+MASTER_USE_GTID = slave_pos;
+START SLAVE until master_log_file='mysql-bin.000001', master_log_pos=4370;
+show slave status\G
+
+
+STOP SLAVE;
+reset slave;
+SET GLOBAL gtid_slave_pos='0-1-0';
+CHANGE MASTER TO
+MASTER_HOST='gzdsg.aella.cn',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4407,
+MASTER_USE_GTID = slave_pos;
+START SLAVE;
+
+
+Error: connecting slave requested to start from GTID 0-1-0, which is not in the master's binlog. 
+Since the master's binlog contains GTIDs with higher sequence numbers, it probably means that the slave has diverged due to executing extra erroneous transactions
+
+
+START SLAVE until master_gtid_pos = '0-1-11';
+show slave status\G
+
+
+STOP SLAVE;
+reset slave;
+/*### 表示已执行到的 GTID 位置，会从下一个GTID开始读日志*/
+SET GLOBAL gtid_slave_pos='0-1-14';
+
+CHANGE MASTER TO
+MASTER_HOST='gzdsg.baikai.top',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4407,
+MASTER_USE_GTID = slave_pos;
+START SLAVE;
+show slave status\G
+
+
+
+STOP SLAVE;
+reset slave;
+SET GLOBAL gtid_slave_pos='0-1-14';
+
+CHANGE MASTER TO
+MASTER_HOST='gzdsg.baikai.top',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4407,
+MASTER_USE_GTID = slave_pos;
+START SLAVE;
+show slave status\G
+
+
+### 原生的mariadb复制情况
+### 配置MASTER_USE_GTID后，MASTER_LOG_FILE&MASTER_LOG_POS配置无效
+### GTID配置后，是从配置的GTID下一个GTID开始
+
+-----------------
+
+STOP SLAVE;
+reset slave;
+
+CHANGE MASTER TO
+MASTER_HOST='172.24.224.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=8082,
+MASTER_LOG_FILE='mysql-bin.000001',
+MASTER_LOG_POS=4;
+
+START SLAVE;
+show slave status\G
+
+
+
+STOP SLAVE;
+reset slave;
+reset master;
+SET GLOBAL gtid_slave_pos='0-1-0';
+CHANGE MASTER TO
+MASTER_HOST='192.168.101.100',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=8082,
+MASTER_USE_GTID = slave_pos;
+START SLAVE;
+show slave status\G
+
+
+
+STOP SLAVE;
+reset slave;
+reset master;
+SET GLOBAL gtid_slave_pos='0-1-0';
+CHANGE MASTER TO
+MASTER_HOST='172.24.224.1',
+master_Connect_Retry=10,
+MASTER_USER='root',
+MASTER_PASSWORD='Vl7&%*lwDVFk',
+MASTER_PORT=8082,
+MASTER_USE_GTID = slave_pos;
+START SLAVE;
+show slave status\G
+
+
+
+STOP SLAVE;
+reset slave;
+
+CHANGE MASTER TO
+MASTER_HOST='172.24.224.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=8082,
+MASTER_LOG_FILE='mysql-bin.000001',
+MASTER_LOG_POS=4;
+
+START SLAVE;
+show slave status\G
+
+
+# +ckp_tx
+# -binlog.flush()
+08 30 19:06:54.335  INFO  72612 aella::rpl::io_thread:239     : Fake ROTATE event, skip.
+08 30 19:06:54.338  INFO  72612 aella::rpl::io_thread:258     : Rotated log to mysql-bin.000005 4
+08 30 19:07:03.338  INFO  72612 aella::rpl::io_thread:239     : Fake ROTATE event, skip.
+08 30 19:07:03.380  INFO  72612 aella::rpl::io_thread:258     : Rotated log to mysql-bin.000006 4
+
+# -ckp_tx
+# -binlog.flush()
+08 30 19:09:06.677  INFO  68120 aella::rpl::io_thread:239     : Fake ROTATE event, skip.
+08 30 19:09:06.681  INFO  68120 aella::rpl::io_thread:258     : Rotated log to mysql-bin.000005 4
+08 30 19:09:12.991  INFO  58916 aella::rpl::io_thread:239     : Fake ROTATE event, skip.
+08 30 19:09:13.042  INFO  58916 aella::rpl::io_thread:258     : Rotated log to mysql-bin.000006 4
+
+# +ckp_tx
+# +binlog.flush()
+08 30 19:11:34.309  INFO  72052 aella::rpl::io_thread:239     : Fake ROTATE event, skip.
+08 30 19:11:34.311  INFO  72052 aella::rpl::io_thread:258     : Rotated log to mysql-bin.000005 4
+08 30 19:11:46.858  INFO  50704 aella::rpl::io_thread:239     : Fake ROTATE event, skip.
+08 30 19:11:46.925  INFO  50704 aella::rpl::io_thread:258     : Rotated log to mysql-bin.000006 4
+
+
+
+
+
+
+
+STOP SLAVE;
+SET GLOBAL gtid_slave_pos='0-1-153';
+CHANGE MASTER TO
+   MASTER_USE_GTID = slave_pos;
+START SLAVE;
+
+
+
+
+
+
+
+
+### 通过
+STOP SLAVE;
+reset slave;
+
+CHANGE MASTER TO
+MASTER_HOST='gzdsg.baikai.top',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4408,
+MASTER_LOG_FILE='mysql-bin.000001',
+MASTER_LOG_POS=4;
+START SLAVE;
+show slave status\G
+
+
+
+STOP SLAVE;
+reset slave;
+
+SET GLOBAL gtid_slave_pos='0-1-2';
+
+CHANGE MASTER TO
+MASTER_HOST='gzdsg.baikai.top',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4408,
+MASTER_USE_GTID = slave_pos;
+START SLAVE;
+show slave status\G
+
+
+
+STOP SLAVE;
+reset slave;
+
+SET GLOBAL gtid_slave_pos='0-1-2';
+
+CHANGE MASTER TO
+MASTER_HOST='172.17.0.11',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=3306,
+MASTER_USE_GTID = slave_pos;
+START SLAVE;
+show slave status\G
+
+
+
+[ERROR] Slave I/O: Unexpected master's heartbeat data: heartbeat is not compatible with local info;the event's data: 
+log_file_name mysql-bin.000001 log_pos 5640, Internal MariaDB error code: 1623
+
+
+
+
+
+
+STOP SLAVE;
+reset slave;
+reset master;
+SET GLOBAL gtid_slave_pos='0-1-0';
+CHANGE MASTER TO
+MASTER_HOST='172.17.0.9',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=3306,
+MASTER_USE_GTID = slave_pos;
+START SLAVE;
+show slave status\G
+
+
+
+
+---------------------------------------------------------------------------------------------------------------------------------------
+
+Fake Event 1 0x04 at mysql-bin.000001 4 send...
+Prelude Event 2 0x0f at mysql-bin.000001 256 send...
+Prelude Event 3 0xa3 at mysql-bin.000001 285 send...
+Prelude Event 4 0xa1 at mysql-bin.000001 328 send...
+Event 1 0xa2 at mysql-bin.000001 370, sent, Gtid 0-1-1
+gtid_list:header: BinlogEventHeader { timestamp: 0, event_type: 163, server_id: 1, event_size: 43, log_pos: 370, flags: EventFlags(LOG_EVENT_ARTIFICIAL_F) }
+gtid_list: MaGtidListEvent { gtid_count: 1, gtid_list: [MaGtid { domain_id: 0, server_id: 1, sequence_id: 1 }] }
+Fake Event 2 0xa3 at mysql-bin.000001 370 send...
+Event 3 0xa0 at mysql-bin.000001 438, sent
+
+STOP SLAVE;
+reset slave;
+SET GLOBAL gtid_slave_pos='0-1-0';
+CHANGE MASTER TO
+MASTER_HOST='gzdsg.baikai.top',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4407,
+MASTER_USE_GTID = slave_pos;
+START SLAVE;
+
+Fake ROTATE event, skip.
+Rotated log to mysql-bin.000001 4
+Event 1 0x0f at mysql-bin.000001 256, behind 1145323s, up
+Event 2 0xa3 at mysql-bin.000001 285, behind 1145323s, up
+Event 3 0xa1 at mysql-bin.000001 328, behind 1145323s, up
+Event 1 0xa2 at mysql-bin.000001 370, behind 1145275s, up, Gtid 0-1-1
+gtid_list_event:header: BinlogEventHeader { timestamp: 0, event_type: Unknown value for type mysql_common::binlog::consts::EventType: UnknownEventType(163), server_id: 1, event_size: 43, log_pos: 370, flags: EventFlags(LOG_EVENT_ARTIFICIAL_F) }
+gtid_list_event: MaGtidListEvent { gtid_count: 1, gtid_list: [MaGtid { domain_id: 0, server_id: 1, sequence_id: 1 }] }
+Fake Event 1 0xa3 at mysql-bin.000001 370, skip.
+Event 2 0xa0 at mysql-bin.000001 438, behind 1150655s, up
+
+
+---------------------------------------------------------------------------------------------------------------------------------------
+
+STOP SLAVE;
+reset slave;
+SET GLOBAL gtid_slave_pos='0-1-22';
+CHANGE MASTER TO
+MASTER_HOST='gzdsg.baikai.top',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4407,
+MASTER_USE_GTID = slave_pos;
+START SLAVE;
+
+Start with binlog file "mysql-bin.000001" 0, GTID: "0-1-22", rpl_start: false, request_pos: 256, file_size: 35939
+gtid_list_event: MaGtidListEvent { gtid_count: 0, gtid_list: [] }
+GTID 0-1-22 will start with Unknown in the binlog file mysql-bin.000001
+Fake Event 1 0x04 at mysql-bin.000001 4 send...
+Prelude Event 2 0x0f at mysql-bin.000001 256 send...
+Prelude Event 3 0xa3 at mysql-bin.000001 285 send...
+Prelude Event 4 0xa1 at mysql-bin.000001 328 send...
+gtid_list:header: BinlogEventHeader { timestamp: 0, event_type: 163, server_id: 1, event_size: 43, log_pos: 2584, flags: EventFlags(LOG_EVENT_ARTIFICIAL_F) }
+gtid_list: MaGtidListEvent { gtid_count: 1, gtid_list: [MaGtid { domain_id: 0, server_id: 1, sequence_id: 22 }] }
+Fake Event 5 0xa3 at mysql-bin.000001 2584 send...
+Event 1 0xa2 at mysql-bin.000001 2626, sent, Gtid 0-1-23
+
+
+Fake ROTATE event, skip.
+Rotated log to mysql-bin.000001 4
+Event 1 0x0f at mysql-bin.000001 256, behind 1145480s, up
+Event 2 0xa3 at mysql-bin.000001 285, behind 1145480s, up
+Event 3 0xa1 at mysql-bin.000001 328, behind 1145480s, up
+
+#### 需要从这个事件开始复制，上次复制到0-1-22
+gtid_list_event:header: BinlogEventHeader { timestamp: 0, event_type: Unknown value for type mysql_common::binlog::consts::EventType: UnknownEventType(163), server_id: 1, event_size: 43, log_pos: 2584, flags: EventFlags(LOG_EVENT_ARTIFICIAL_F) }
+gtid_list_event: MaGtidListEvent { gtid_count: 1, gtid_list: [MaGtid { domain_id: 0, server_id: 1, sequence_id: 22 }] }
+Fake GTID_LIST event, skip.
+
+Event 1 0xa2 at mysql-bin.000001 2626, behind 773851s, up, Gtid 0-1-23
+
+
+
+---------------------------------------------------------------------------------------------------------------------------------------
+
+Start with binlog file "mysql-bin.000002" 0, GTID: "0-1-212", rpl_start: false, request_pos: 256, file_size: 629
+gtid_list_event: MaGtidListEvent { gtid_count: 1, gtid_list: [MaGtid { domain_id: 0, server_id: 1, sequence_id: 212 }] }
+GTID 0-1-212 will start with Current in the binlog file mysql-bin.000002
+Fake Event 1 0x04 at mysql-bin.000002 4 send...
+Prelude Event 2 0x0f at mysql-bin.000002 256 send...
+Prelude Event 3 0xa3 at mysql-bin.000002 299 send...
+Prelude Event 4 0xa1 at mysql-bin.000002 342 send...
+Prelude Event 5 0xa1 at mysql-bin.000002 385 send...
+Event 1 0xa2 at mysql-bin.000002 427, sent, Gtid 0-1-213
+
+STOP SLAVE;
+reset slave;
+SET GLOBAL gtid_slave_pos='0-1-212';
+CHANGE MASTER TO
+MASTER_HOST='gzdsg.baikai.top',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4407,
+MASTER_USE_GTID = slave_pos;
+START SLAVE;
+
+
+Fake ROTATE event, skip.
+Rotated log to mysql-bin.000002 4
+Event 1 0x0f at mysql-bin.000002 256, behind 6574s, up
+gtid_list_event:header: BinlogEventHeader { timestamp: 1758962997, event_type: Unknown value for type mysql_common::binlog::consts::EventType: UnknownEventType(163), server_id: 1, event_size: 43, log_pos: 299, flags: EventFlags(0x0) }
+gtid_list_event: MaGtidListEvent { gtid_count: 1, gtid_list: [MaGtid { domain_id: 0, server_id: 1, sequence_id: 212 }] }
+Event 2 0xa3 at mysql-bin.000002 299, behind 6574s, up
+Event 3 0xa1 at mysql-bin.000002 342, behind 6574s, up
+Event 4 0xa1 at mysql-bin.000002 385, behind 6574s, up
+Event 1 0xa2 at mysql-bin.000002 427, behind 6572s, up, Gtid 0-1-213
+
+
+---------------------------------------------------------------------------------------------------------------------------------------
+
+
+Start with binlog file "mysql-bin.000002" 0, GTID: "0-1-213", rpl_start: false, request_pos: 256, file_size: 629
+gtid_list_event: MaGtidListEvent { gtid_count: 1, gtid_list: [MaGtid { domain_id: 0, server_id: 1, sequence_id: 212 }] }
+GTID 0-1-213 will start with Unknown in the binlog file mysql-bin.000002
+Fake Event 1 0x04 at mysql-bin.000002 4 send...
+Prelude Event 2 0x0f at mysql-bin.000002 256 send...
+Prelude Event 3 0xa3 at mysql-bin.000002 299 send...
+Prelude Event 4 0xa1 at mysql-bin.000002 342 send...
+Prelude Event 5 0xa1 at mysql-bin.000002 385 send...
+gtid_list:header: BinlogEventHeader { timestamp: 0, event_type: 163, server_id: 1, event_size: 43, log_pos: 629, flags: EventFlags(LOG_EVENT_ARTIFICIAL_F) }
+gtid_list: MaGtidListEvent { gtid_count: 1, gtid_list: [MaGtid { domain_id: 0, server_id: 1, sequence_id: 213 }] }
+Fake Event 6 0xa3 at mysql-bin.000002 629 send...
+
+STOP SLAVE;
+reset slave;
+SET GLOBAL gtid_slave_pos='0-1-213';
+CHANGE MASTER TO
+MASTER_HOST='gzdsg.baikai.top',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4407,
+MASTER_USE_GTID = slave_pos;
+START SLAVE;
+
+Fake ROTATE event, skip.
+Rotated log to mysql-bin.000002 4
+Event 1 0x0f at mysql-bin.000002 256, behind 7489s, up
+gtid_list_event:header: BinlogEventHeader { timestamp: 1758962997, event_type: Unknown value for type mysql_common::binlog::consts::EventType: UnknownEventType(163), server_id: 1, event_size: 43, log_pos: 299, flags: EventFlags(0x0) }
+gtid_list_event: MaGtidListEvent { gtid_count: 1, gtid_list: [MaGtid { domain_id: 0, server_id: 1, sequence_id: 212 }] }
+Event 2 0xa3 at mysql-bin.000002 299, behind 7489s, up
+Event 3 0xa1 at mysql-bin.000002 342, behind 7489s, up
+Event 4 0xa1 at mysql-bin.000002 385, behind 7489s, up
+gtid_list_event:header: BinlogEventHeader { timestamp: 0, event_type: Unknown value for type mysql_common::binlog::consts::EventType: UnknownEventType(163), server_id: 1, event_size: 43, log_pos: 629, flags: EventFlags(LOG_EVENT_ARTIFICIAL_F) }
+gtid_list_event: MaGtidListEvent { gtid_count: 1, gtid_list: [MaGtid { domain_id: 0, server_id: 1, sequence_id: 213 }] }
+Fake GTID_LIST event, skip.
+
+---------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+Start WITH File_Pos
+
+
+
+STOP SLAVE;
+reset slave;
+reset master;
+CHANGE MASTER TO
+MASTER_HOST='gzdsg.baikai.top',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4407,
+master_log_file='mysql-bin.000001',
+master_log_pos=256;
+START SLAVE;
+show slave status\G
+
+Fake ROTATE event, skip.
+Rotated log to mysql-bin.000001 256
+Event 1 0x0f at mysql-bin.000001 256, behind 1247254s, up
+Event 2 0xa3 at mysql-bin.000001 285, behind 1247254s, up
+Event 3 0xa1 at mysql-bin.000001 328, behind 1247254s, up
+Event 1 0xa2 at mysql-bin.000001 370, behind 1247206s, up, Gtid 0-1-1
+
+Start with binlog file "mysql-bin.000001" 0, GTID: "0-1-213", rpl_start: false, request_pos: 256, file_size: 35939
+Change pos to 256 and start replication
+Fake Event 0 0x04 at mysql-bin.000001 256 send...
+Prelude Event 1 0x0f at mysql-bin.000001 256 send...
+Event 1 0xa3 at mysql-bin.000001 285, sent
+Event 2 0xa1 at mysql-bin.000001 328, sent
+Event 1 0xa2 at mysql-bin.000001 370, sent, Gtid 0-1-1
+
+
+STOP SLAVE;
+reset slave;
+reset master;
+CHANGE MASTER TO
+MASTER_HOST='gzdsg.baikai.top',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4407,
+master_log_file='mysql-bin.000001',
+master_log_pos=285;
+START SLAVE;
+show slave status\G
+
+Fake ROTATE event, skip.
+Rotated log to mysql-bin.000001 285
+Event 1 0x0f at mysql-bin.000001 285, behind 1247131s, up
+Event 2 0xa1 at mysql-bin.000001 328, behind 1247131s, up
+Event 1 0xa2 at mysql-bin.000001 370, behind 1247083s, up, Gtid 0-1-1
+
+
+Start with binlog file "mysql-bin.000001" 0, GTID: "0-1-213", rpl_start: false, request_pos: 285, file_size: 35939
+Change pos to 285 and start replication
+Fake Event 0 0x04 at mysql-bin.000001 285 send...
+Prelude Event 1 0x0f at mysql-bin.000001 285 send...
+Event 1 0xa1 at mysql-bin.000001 328, sent
+Event 1 0xa2 at mysql-bin.000001 370, sent, Gtid 0-1-1
+Event 2 0xa0 at mysql-bin.000001 438, sent
+
+
+
+STOP SLAVE;
+reset slave;
+reset master;
+CHANGE MASTER TO
+MASTER_HOST='gzdsg.baikai.top',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4407,
+master_log_file='mysql-bin.000001',
+master_log_pos=4;
+START SLAVE;
+show slave status\G
+
+
+Fake ROTATE event, skip.
+Event data: RotateEvent { position: 4, name: RawBytes { value: "mysql-bin.000001\u{1f}\u{e}�h", max_len: "18446744073709551615" } }
+Rotated log to mysql-bin.000001 4
+Event 1 0x0f at mysql-bin.000001 256, behind 1164067s, up
+gtid_list_event:header: BinlogEventHeader { timestamp: 1757820850, event_type: Unknown value for type mysql_common::binlog::consts::EventType: UnknownEventType(163), server_id: 1, event_size: 29, log_pos: 285, flags: EventFlags(0x0) }
+gtid_list_event: MaGtidListEvent { gtid_count: 0, gtid_list: [] }
+Event 2 0xa3 at mysql-bin.000001 285, behind 1164067s, up
+Event 3 0xa1 at mysql-bin.000001 328, behind 1164067s, up
+Event 1 0xa2 at mysql-bin.000001 370, behind 1164019s, up, Gtid 0-1-1
+
+
+Start with binlog file "mysql-bin.000001" 0, GTID: "0-1-213", rpl_start: false, request_pos: 4, file_size: 35939
+Change pos to 4 and start replication
+Fake Event 0 0x04 at mysql-bin.000001 4 send...
+Event 1 0x0f at mysql-bin.000001 256, sent
+Event 2 0xa3 at mysql-bin.000001 285, sent
+Event 3 0xa1 at mysql-bin.000001 328, sent
+Event 1 0xa2 at mysql-bin.000001 370, sent, Gtid 0-1-1
+
+
+
+STOP SLAVE;
+reset slave;
+reset master;
+CHANGE MASTER TO
+MASTER_HOST='gzdsg.baikai.top',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4407,
+master_log_file='mysql-bin.000001',
+master_log_pos=1102;
+START SLAVE;
+show slave status\G
+
+Fake ROTATE event, skip.
+Event data: RotateEvent { position: 1102, name: RawBytes { value: "mysql-bin.000001��\u{1a}E", max_len: "18446744073709551615" } }
+Rotated log to mysql-bin.000001 1102
+Event 1 0x0f at mysql-bin.000001 1102, behind 1164216s, up
+Event 2 0xa0 at mysql-bin.000001 1170, behind 797787s, up
+
+
+Start with binlog file "mysql-bin.000001" 0, GTID: "0-1-213", rpl_start: false, request_pos: 1102, file_size: 35939
+Change pos to 1102 and start replication
+Fake Event 0 0x04 at mysql-bin.000001 1102 send...
+Prelude Event 1 0x0f at mysql-bin.000001 1102 send...
+Event 1 0xa0 at mysql-bin.000001 1170, sent
+Event 2 0x13 at mysql-bin.000001 1227, sent
+Event 3 0x17 at mysql-bin.000001 1273, sent
+Event 4 0x10 at mysql-bin.000001 1304, sent
+Event 1 0xa2 at mysql-bin.000001 1346, sent, Gtid 0-1-18
+
+
+STOP SLAVE;
+reset slave;
+reset master;
+CHANGE MASTER TO
+MASTER_HOST='gzdsg.baikai.top',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4407,
+master_log_file='mysql-bin.000001',
+master_log_pos=35939;
+START SLAVE;
+show slave status\G
+
+
+Fake ROTATE event, skip.
+Event data: RotateEvent { position: 35939, name: RawBytes { value: "mysql-bin.000001r�ϊ", max_len: "18446744073709551615" } }
+Rotated log to mysql-bin.000001 35939
+Event 1 0x0f at mysql-bin.000001 35939, behind 1168598s, up
+Fake ROTATE event, skip.
+Event data: RotateEvent { position: 4, name: RawBytes { value: "mysql-bin.000002�_��", max_len: "18446744073709551615" } }
+Rotated log to mysql-bin.000002 4
+Event 1 0x0f at mysql-bin.000002 256, behind 26451s, up
+
+
+Start with binlog file "mysql-bin.000001" 0, GTID: "0-1-213", rpl_start: false, request_pos: 35939, file_size: 35939
+gtid_list_event: MaGtidListEvent { gtid_count: 0, gtid_list: [] }
+Change pos to 35939 and start replication
+Prelude Event 1 0x04 at mysql-bin.000001 35939 send...
+Prelude Event 2 0x0f at mysql-bin.000001 35939 send...
+binlog_dump_v2::pos: 35939
+binlog_dump_v2::file_size: 35939
+binlog_dump_v2::binlog_dump_gtid: false
+binlog_dump_v2::prev: false
+binlog_dump_v2::rpl_start: true
+Start with binlog file "mysql-bin.000002" 0, GTID: "0-1-213", rpl_start: true, request_pos: 35939, file_size: 629
+Fake Event 0 0x04 at mysql-bin.000002 4 sent
+Event 1 0x0f at mysql-bin.000002 256, sent
+Event 2 0xa3 at mysql-bin.000002 299, sent
+Event 3 0xa1 at mysql-bin.000002 342, sent
+Event 4 0xa1 at mysql-bin.000002 385, sent
+Event 1 0xa2 at mysql-bin.000002 427, sent, Gtid 0-1-213
+
+
+
+
+fake_rotate_event:
+
+[0, 0, 0, 0, 4, 1, 0, 0, 0, 47, 0, 0, 0, 0, 0, 0, 0, 32, 0, 4, 0, 0, 0, 0, 0, 0, 0, 109, 121, 115, 113, 108, 45, 98, 105, 110, 46, 48, 48, 48, 48, 48, 49, 31, 14, 172, 104]
+[0, 0, 0, 0, 4, 1, 0, 0, 0, 47, 0, 0, 0, 0, 0, 0, 0, 32, 0, 4, 0, 0, 0, 0, 0, 0, 0, 109, 121, 115, 113, 108, 45, 98, 105, 110, 46, 48, 48, 48, 48, 48, 49, 31, 14, 172, 104]
+
+
+
+               [0, 0, 0, 0, 27, 1, 0, 0, 0, 39, 0, 0, 0, 117, 2, 0, 0, 0, 0, 109, 121, 115, 113, 108, 45, 98, 105, 110, 46, 48, 48, 48, 48, 48, 50, 243, 132, 46, 100]
+[39, 0, 0, 117, 0, 0, 0, 0, 27, 1, 0, 0, 0, 39, 0, 0, 0, 117, 2, 0, 0, 0, 0, 109, 121, 115, 113, 108, 45, 98, 105, 110, 46, 48, 48, 48, 48, 48, 50, 243, 132, 46, 100]
+[39, 0, 0, 117, 0, 0, 0, 0, 27, 1, 0, 0, 0, 39, 0, 0, 0, 117, 2, 0, 0, 0, 0, 109, 121, 115, 113, 108, 45, 98, 105, 110, 46, 48, 48, 48, 48, 48, 50, 243, 132, 46, 100]
+
+
+
+
+Event 5 0x17 at mysql-bin.000001 34397, sent

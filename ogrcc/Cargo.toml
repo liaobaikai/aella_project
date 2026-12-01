@@ -1,0 +1,23 @@
+[package]
+name = "ogrcc"
+version.workspace = true
+edition.workspace = true
+description.workspace = true
+
+
+[features]
+default = []
+openEuler = []
+macOS = []
+dev = []
+
+[dependencies]
+uuid = { workspace = true }
+tokio = { workspace = true }
+num_enum = { workspace = true }
+anyhow = { workspace = true }
+chrono = { workspace = true }
+chrono-tz = { workspace = true }
+libc = "0.2.178"
+log = {workspace = true}
+log4rs = {workspace = true}

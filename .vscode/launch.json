@@ -1,0 +1,43 @@
+{
+    // 使用 IntelliSense 了解相关属性。 
+    // 悬停以查看现有属性的描述。
+    // 欲了解更多信息，请访问: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+
+        {
+            "name": "Debug executable 'aella'",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "build",
+                    "--bin=aella",
+                    // "--package=aella"
+                    "--package=aella4ora"
+                ],
+                "filter": {
+                    "name": "aella",
+                    "kind": "bin"
+                }
+            },
+            "args": ["start"],
+            "env": {
+                "AELLA_HOSTNAME": "LBKdeMacBook-Pro.local",
+                "AELLA_SYS_PASSWORD": "123456",
+            },
+            "cwd": "${workspaceFolder}",
+        },
+        {
+            "name": "Debug unit tests in executable 'aella'",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "test",
+                    "--bin=aella"
+                ]
+            }
+        }
+    ]
+}

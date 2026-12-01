@@ -1,0 +1,63 @@
+[package]
+name = "aella4ora"
+version.workspace = true
+edition.workspace = true
+description.workspace = true
+
+[build-dependencies]
+chrono = "0.4.43"
+
+[features]
+ogr = []
+default = []
+
+[[bin]]
+name = "aella"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = { workspace = true }
+base64 = { workspace = true }
+bitflags = { workspace = true }
+byteorder = { workspace = true }
+bytes = { workspace = true }
+bytesize = { workspace = true }
+chrono = { workspace = true }
+clap = { version = "4.5.54", features = ["derive", "env", "cargo"] }
+crc32fast = "1.5.0"
+flate2 = "1.1.5"
+fslock = "0.2.1"
+futures-util = "0.3.34"
+hex = "0.4.3"
+lazy_static = { workspace = true }
+libsm = "0.6.1"
+log = { workspace = true, features = ["kv"]}
+log4rs = { workspace = true }
+parking_lot = "0.13.0"
+pkcs8 = "0.11.0"
+rand.workspace = true
+regex = "1.13.1"
+# rsa = { workspace = true, features = ["sha1", "sha2"] }
+# rustls-pki-types = "1.15.1"
+serde = { version = "1.0.229", features = ["serde_derive"] }
+serde_json = "1.0.151"
+sha1 = { workspace = true }
+sha2 = { workspace = true }
+shellexpand = { version = "3.1.2", features = ["full"] }
+sqlparser = "0.64.0"
+thiserror = { workspace = true }
+tokio = { workspace = true }
+# tokio-rustls = "0.26.4"
+tokio-stream = "0.1.19"
+tokio-util = "0.7.19"
+toml = { workspace = true }
+uuid = { workspace = true, features = ["v4"]}
+sysinfo = { workspace = true }
+saturating = "0.1.0"
+# ogrcc = {path = "../ogrcc", features = ["openEuler"]}
+oracle_common = { git = "ssh://git@github.com/liaobaikai/oracle_common.git"}  # private 
+inflate = "0.4.5"
+ipnetwork = "0.21.1"
+chrono-tz = "0.10.4"
+log-mdc = "0.1.0"
+async-trait = "0.1.92"

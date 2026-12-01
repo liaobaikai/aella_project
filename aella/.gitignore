@@ -1,0 +1,6 @@
+/target
+/logs
+/data
+/aella.toml
+/plugins/mysql_slave/target
+/.DS_Store

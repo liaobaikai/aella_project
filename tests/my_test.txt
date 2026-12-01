@@ -1,0 +1,825 @@
+docker rm -f mysql_test_01
+docker run -dit --name mysql_test_01 -p 3310:3306 -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mysql:5.7.34
+docker exec -it mysql_test_01 bash
+cat >> /etc/mysql/mysql.conf.d/mysqld.cnf <<EOF
+log_bin=/var/lib/mysql/mysql-bin
+server_id=1234567890
+max_binlog_size=500M
+EOF
+exit
+docker restart mysql_test_01
+docker exec -it mysql_test_01 bash
+mysql -uroot -p123456
+
+create database test1;
+create table test1.actor (actor_id int not null, first_name varchar(100), last_name varchar(100), last_update timestamp);
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+
+
+
+------------------------------------------------------------------------------------
+## slave
+------------------------------------------------------------------------------------
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_AUTO_POSITION=1,
+MASTER_PORT=3310;
+START SLAVE;
+
+
+
+
+------------------------------------------------------------------------------------------------------------
+### GTID_MODE
+------------------------------------------------------------------------------------------------------------
+docker rm -f mysql_test_02
+docker run -dit --name mysql_test_02 -p 3312:3306 -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mysql:5.7.34
+docker exec -it mysql_test_02 bash
+cat >> /etc/mysql/mysql.conf.d/mysqld.cnf <<EOF
+log_bin=/var/lib/mysql/mysql-bin
+server_id=1234567891
+max_binlog_size=500M
+gtid_mode=ON
+enforce_gtid_consistency=1
+EOF
+exit
+docker restart mysql_test_02
+docker exec -it mysql_test_02 bash
+mysql -uroot -p123456
+INSTALL PLUGIN rpl_semi_sync_master SONAME 'semisync_master.so';
+set global rpl_semi_sync_master_enabled = 1;
+select @@rpl_semi_sync_master_enabled;
+create database test1;
+create table test1.actor (actor_id int not null, first_name varchar(100), last_name varchar(100), last_update timestamp);
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+
+SET @@SESSION.GTID_NEXT= '28abedff-a519-11f0-9d06-5645cf394ffb:10';
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+SET @@SESSION.GTID_NEXT= '28abedff-a519-11f0-9d06-5645cf394ffb:11';
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+exit
+mysql -uroot -p123456
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+
+
+
+STOP SLAVE;
+reset master;
+reset slave;
+set @@GLOBAL.gtid_executed='66d40f4c-a581-11f0-a509-0242ac110004:1-13:20';
+select @@GLOBAL.gtid_executed;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_AUTO_POSITION=1,
+MASTER_PORT=3312;
+START SLAVE;
+
+
+STOP SLAVE;
+reset master;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_AUTO_POSITION=1,
+MASTER_PORT=3312;
+START SLAVE;
+
+
+STOP SLAVE for CHANNEL '1234';
+reset slave for CHANNEL '1234';
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_AUTO_POSITION=1,
+MASTER_PORT=3312
+for CHANNEL '1234';
+START SLAVE for CHANNEL '1234';
+stop SLAVE for CHANNEL '1234';
+START SLAVE for CHANNEL '1234';
+
+STOP SLAVE;
+reset master;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_LOG_FILE='mysql-bin.000001',
+MASTER_LOG_POS=1068,
+MASTER_PORT=3312;
+START SLAVE;
+
+
+
+当前处理方式：
+只能判断第一个假事件没有checksum，后面的假事件都有checksum
+[0, 0, 0, 0, 4, 211, 2, 150, 73, 43, 0, 0, 0, 0, 0, 0, 0, 32, 0, 4, 0, 0, 0, 0, 0, 0, 0, 109, 121, 115, 113, 108, 45, 98, 105, 110, 46, 48, 48, 48, 48, 48, 49]
+[0, 0, 0, 0, 4, 211, 2, 150, 73, 47, 0, 0, 0, 0, 0, 0, 0, 32, 0, 4, 0, 0, 0, 0, 0, 0, 0, 109, 121, 115, 113, 108, 45, 98, 105, 110, 46, 48, 48, 48, 48, 48, 50, 14, 9, 115, 230]
+
+
+主库产生匿名事务导致无法正常复制：
+https://www.modb.pro/db/543838
+
+set @@session.GTID_NEXT='anonymous';
+
+#####
+#############如含有匿名事务，需要将GTID_MODE设置为 ON_PERMISSIVE，否则无法复制！
+
+##The replication sender thread cannot start in AUTO_POSITION mode: this server has GTID_MODE = OFF instead of ON.
+
+
+
+-------------------------------------------------------------------------------
+## Slave
+-------------------------------------------------------------------------------
+
+docker rm -f mysql_slave_01
+docker run -dit --name mysql_slave_01 -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mysql:5.7.34
+docker exec -it mysql_slave_01 bash
+
+
+cat >> /etc/mysql/mysql.conf.d/mysqld.cnf <<EOF
+log_bin=/var/lib/mysql/mysql-bin
+server_id=1234567893
+gtid_mode=ON
+enforce_gtid_consistency=1
+EOF
+exit
+docker restart mysql_slave_01
+docker exec -it mysql_slave_01 bash
+mysql -uroot -p123456
+
+
+reset master;
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='172.24.224.1',
+MASTER_USER='root',
+MASTER_PASSWORD='#RV4:#nAv0:S',
+MASTER_AUTO_POSITION=1,
+MASTER_PORT=4408;
+START SLAVE;
+
+
+INSTALL PLUGIN rpl_semi_sync_slave SONAME 'semisync_slave.so';
+set global rpl_semi_sync_slave_enabled = 1;
+reset master;
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='192.168.101.107',
+MASTER_USER='root',
+MASTER_PASSWORD='pXP2A1TLi0^c',
+MASTER_AUTO_POSITION=1,
+MASTER_PORT=4408;
+START SLAVE;
+show slave status\G
+
+HB:
+[0, 0, 0, 0, 27, 3,   0,   0,  0, 39, 0, 0, 0, 33, 6, 0, 0, 0, 0, 109, 121, 115, 113, 108, 45, 98, 105, 110, 46, 48, 48, 48, 48, 48, 49, 100, 237, 7, 168]
+[0, 0, 0, 0, 27, 211, 2, 150, 73, 39, 0, 0, 0, 33, 6, 0, 0, 0, 0, 109, 121, 115, 113, 108, 45, 98, 105, 110, 46, 48, 48, 48, 48, 48, 49,  53, 78, 22, 253]
+
+reset master;
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='192.168.101.104',
+MASTER_USER='root',
+MASTER_PASSWORD='pXP2A1TLi0^c',
+MASTER_AUTO_POSITION=0,
+MASTER_LOG_FILE='mysql-bin.000001',
+MASTER_LOG_POS=1068,
+MASTER_PORT=4408;
+START SLAVE;
+
+[40, 0, 0, 13, 0, 0, 0, 0, 0, 27, 3, 0, 0, 0, 39, 0, 0, 0, 33, 6, 0, 0, 0, 0, 109, 121, 115, 113, 108, 45, 98, 105, 110, 46, 48, 48, 48, 48, 48, 49, 100, 237, 7, 168]
+
+reset master;
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='192.168.101.104',
+MASTER_USER='root',
+MASTER_PASSWORD='pXP2A1TLi0^c',
+MASTER_AUTO_POSITION=0,
+MASTER_LOG_FILE='mysql-bin.000001',
+MASTER_LOG_POS=4,
+MASTER_PORT=4408;
+START SLAVE;
+
+
+
+
+
+
+docker rm -f mysql_test_56_01
+docker run -dit --name mysql_test_56_01 -p 13310:3306 -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mysql:5.6.51
+docker exec -it mysql_test_56_01 bash
+
+cat >> /etc/mysql/mysql.conf.d/mysqld.cnf <<EOF
+log_bin=/var/lib/mysql/mysql-bin
+server_id=1000
+max_binlog_size=500M
+gtid_mode=ON
+log_slave_updates=ON
+enforce_gtid_consistency=1
+EOF
+exit
+docker restart mysql_test_56_01
+docker exec -it mysql_test_56_01 bash
+mysql -uroot -p123456
+INSTALL PLUGIN rpl_semi_sync_master SONAME 'semisync_master.so';
+set global rpl_semi_sync_master_enabled = 1;
+select @@rpl_semi_sync_master_enabled;
+create database test1;
+create table test1.actor (actor_id int not null, first_name varchar(100), last_name varchar(100), last_update timestamp);
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_AUTO_POSITION=1,
+MASTER_PORT=13310;
+START SLAVE;
+
+
+
+
+
+docker rm -f mysql_slave_56_01
+docker run -dit --name mysql_slave_56_01  -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mysql:5.6.51
+docker exec -it mysql_slave_56_01 bash
+
+cat >> /etc/mysql/mysql.conf.d/mysqld.cnf <<EOF
+log_bin=/var/lib/mysql/mysql-bin
+server_id=3000
+max_binlog_size=500M
+gtid_mode=ON
+log_slave_updates=ON
+enforce_gtid_consistency=1
+EOF
+exit
+docker restart mysql_slave_56_01
+docker exec -it mysql_slave_56_01 bash
+mysql -uroot -p123456
+
+INSTALL PLUGIN rpl_semi_sync_slave SONAME 'semisync_slave.so';
+set global rpl_semi_sync_slave_enabled = 1;
+
+reset master;
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='192.168.101.107',
+MASTER_USER='root',
+MASTER_PASSWORD='pXP2A1TLi0^c',
+MASTER_AUTO_POSITION=1,
+MASTER_PORT=4408;
+START SLAVE;
+show slave status\G
+
+
+event_data: [41, 82, 242, 104, 33, 232, 3, 0, 0, 48, 0, 0, 0, 239, 0, 0, 0, 0, 0, 1, 88, 52, 89, 17, 171, 95, 17, 240, 165, 173, 142, 7, 117, 247, 220, 5, 19, 0, 0, 0, 0, 0, 0, 0, 2, 242, 134, 195]
+10 17 22:32:19.998 ERROR 230964 aella::rpl:309           : Unable to establish a connection with 127.0.0.1:13310, Io(Custom { kind: UnexpectedEof, error: "can't parse: buf doesn't have enough data" })
+
+
+
+
+
+
+
+
+
+docker rm -f mysql_test_55_01
+docker run -dit --name mysql_test_55_01 -p 23310:3306 -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mysql:5.5.62
+docker exec -it mysql_test_55_01 bash
+
+
+cat >> /etc/mysql/my.cnf <<EOF
+log_bin=/var/lib/mysql/mysql-bin
+server_id=3000
+max_binlog_size=500M
+EOF
+exit
+docker restart mysql_test_55_01
+docker exec -it mysql_test_55_01 bash
+mysql -uroot -p123456
+INSTALL PLUGIN rpl_semi_sync_master SONAME 'semisync_master.so';
+set global rpl_semi_sync_master_enabled = 1;
+select @@rpl_semi_sync_master_enabled;
+show variables like '%rpl_semi_sync%';
+show variables like '%bin%';
+create database test1;
+create table test1.actor (actor_id int not null, first_name varchar(100), last_name varchar(100), last_update timestamp);
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_AUTO_POSITION=1,
+MASTER_PORT=23310;
+START SLAVE;
+
+
+SELECT UNIX_TIMESTAMP()
+SELECT @@GLOBAL.SERVER_ID
+SET @master_heartbeat_period= 30000001024
+SET @master_binlog_checksum= @@global.binlog_checksum
+SELECT @master_binlog_checksum
+SELECT @@GLOBAL.GTID_MODE
+SELECT @@GLOBAL.SERVER_UUID
+SET @slave_uuid= 'b63e3b14-a51a-11f0-aa14-dacd99e2b2cb'
+
+
+reset master;
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='172.24.224.1',
+MASTER_USER='root',
+MASTER_PASSWORD='#RV4:#nAv0:S',
+MASTER_LOG_FILE='mysql-bin.000001',
+MASTER_LOG_POS=4,
+MASTER_PORT=4408;
+START SLAVE;
+
+
+C:\Users\BK-liao\mysql-5.5.8-winx64\bin>
+
+cd /D C:\Users\BK-liao\mysql-5.5.8-winx64\bin
+.\mysqld.exe --defaults-file=C:\Users\BK-liao\mysql-5.5.8-winx64\my-23410.ini
+
+cd /D C:\Users\BK-liao\mysql-5.5.0-m2-winx64\bin
+.\mysql.exe -uroot -P23410
+
+ update mysql.user set password=password('123456') where user='root';
+ flush privileges;
+INSTALL PLUGIN rpl_semi_sync_master SONAME 'semisync_master.dll';
+set global rpl_semi_sync_master_enabled = 1;
+select @@rpl_semi_sync_master_enabled;
+show variables like '%rpl_semi_sync%';
+show variables like '%bin%';
+create database test1;
+create table test1.actor (actor_id int not null, first_name varchar(100), last_name varchar(100), last_update timestamp);
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+
+
+
+
+
+
+
+reset master;
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_LOG_FILE='mysql-bin.000001',
+MASTER_LOG_POS=4,
+MASTER_PORT=23410;
+START SLAVE;
+
+
+
+----------------------------------- master ----------------------------------------------------
+
+cd /D C:\Users\BK-liao\mysql-5.5.0-m2-winx64\bin
+.\mysqld.exe --defaults-file=C:\Users\BK-liao\mysql-5.5.0-m2-winx64\my-23411.ini
+cd /D C:\Users\BK-liao\mysql-5.5.0-m2-winx64\bin
+.\mysql.exe -uroot -P23411
+
+ update mysql.user set password=password('123456') where user='root';
+ flush privileges;
+INSTALL PLUGIN rpl_semi_sync_master SONAME 'semisync_master.dll';
+set global rpl_semi_sync_master_enabled = 1;
+select @@rpl_semi_sync_master_enabled;
+show variables like '%rpl_semi_sync%';
+show variables like '%bin%';
+create database test1;
+create table test1.actor (actor_id int not null, first_name varchar(100), last_name varchar(100), last_update timestamp);
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+
+
+
+reset master;
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_LOG_FILE='mysql-bin.000001',
+MASTER_LOG_POS=4,
+MASTER_PORT=23411;
+START SLAVE;
+
+
+----------------------------------- slave ----------------------------------------------------
+
+
+cd /D C:\Users\BK-liao\mysql-5.5.0-m2-winx64-slave\bin
+.\mysqld.exe --defaults-file=C:\Users\BK-liao\mysql-5.5.0-m2-winx64-slave\my-23412.ini
+cd /D C:\Users\BK-liao\mysql-5.5.0-m2-winx64-slave\bin
+.\mysql.exe -uroot -P23412 -p123456
+
+ update mysql.user set password=password('123456') where user='root';
+ flush privileges;
+INSTALL PLUGIN rpl_semi_sync_master SONAME 'semisync_master.dll';
+set global rpl_semi_sync_master_enabled = 1;
+select @@rpl_semi_sync_master_enabled;
+show variables like '%rpl_semi_sync%';
+show variables like '%bin%';
+create database test1;
+create table test1.actor (actor_id int not null, first_name varchar(100), last_name varchar(100), last_update timestamp);
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+
+
+reset master;
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+master_heartbeat_period=30,
+MASTER_PASSWORD='#RV4:#nAv0:S',
+MASTER_LOG_FILE='mysql-bin.000001',
+MASTER_LOG_POS=4,
+MASTER_PORT=4408;
+START SLAVE;
+
+
+
+
+
+
+
+
+
+------------------------------------------------------------------------------------------------------------
+### GTID_MODE
+------------------------------------------------------------------------------------------------------------
+docker rm -f mysql_940_1
+docker run -dit --name mysql_940_1 -p 4310:3306 -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mysql:9.4.0
+docker exec -it mysql_940_1 bash
+cat >> /etc/mysql/conf.d/mysqld.cnf <<EOF
+[mysqld]
+log_bin=/var/lib/mysql/mysql-bin
+server_id=1234567891
+max_binlog_size=500M
+gtid_mode=ON
+enforce_gtid_consistency=1
+EOF
+exit
+docker restart mysql_940_1
+docker exec -it mysql_940_1 bash
+mysql -uroot -p123456
+INSTALL PLUGIN rpl_semi_sync_master SONAME 'semisync_master.so';
+set global rpl_semi_sync_master_enabled = 1;
+select @@rpl_semi_sync_master_enabled;
+create database test1;
+create table test1.actor (actor_id int not null, first_name varchar(100), last_name varchar(100), last_update timestamp);
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+
+SET @@SESSION.GTID_NEXT= 'dd9dac9c-b1b7-11f0-9433-ced4aa7bfc6d:10';
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+SET @@SESSION.GTID_NEXT= 'dd9dac9c-b1b7-11f0-9433-ced4aa7bfc6d:11';
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+exit
+mysql -uroot -p123456
+insert into test1.actor values (2, 'lbk', 'xxxxx', now());
+
+
+
+STOP SLAVE;
+reset master;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_AUTO_POSITION=1,
+MASTER_PORT=4310;
+START SLAVE;
+
+
+
+
+
+
+------------------------------------------------------------------------------------------------------------
+### GTID_MODE
+------------------------------------------------------------------------------------------------------------
+docker rm -f mysql_810_1
+docker run -dit --name mysql_810_1 -p 5310:3306 -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mysql:8.1.0
+docker exec -it mysql_810_1 bash
+cat >> /etc/mysql/conf.d/mysqld.cnf <<EOF
+[mysqld]
+log_bin=/var/lib/mysql/mysql-bin
+server_id=1234567891
+max_binlog_size=500M
+gtid_mode=ON
+enforce_gtid_consistency=1
+EOF
+exit
+docker restart mysql_810_1
+docker exec -it mysql_810_1 bash
+mysql -uroot -p123456
+INSTALL PLUGIN rpl_semi_sync_master SONAME 'semisync_master.so';
+set global rpl_semi_sync_master_enabled = 1;
+select @@rpl_semi_sync_master_enabled;
+create database test1;
+create table test1.actor (actor_id int not null, first_name varchar(100), last_name varchar(100), last_update timestamp);
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+
+SET @@SESSION.GTID_NEXT= '5361dfa2-b1b9-11f0-ae67-9673fa3a44e8:10';
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+SET @@SESSION.GTID_NEXT= '5361dfa2-b1b9-11f0-ae67-9673fa3a44e8:11';
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+exit
+mysql -uroot -p123456
+insert into test1.actor values (2, 'lbk', 'xxxxx', now());
+
+
+
+STOP SLAVE for channel '5310';
+reset slave for channel '5310';
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_AUTO_POSITION=1,
+MASTER_PORT=5310
+for channel '5310';
+START SLAVE for channel '5310';
+
+
+--------------------------------------------------------compression----------------------------------------------------------------
+
+docker rm -f mysql_test_10
+docker run -dit --name mysql_test_10 -p 6610:3306 -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mysql:8.0.20
+docker exec -it mysql_test_10 bash
+cat >> /etc/mysql/conf.d/docker.cnf <<EOF
+log_bin=/var/lib/mysql/mysql-bin
+server_id=1334567890
+max_binlog_size=500M
+binlog_transaction_compression = 1
+gtid_mode=ON
+enforce_gtid_consistency=1
+EOF
+exit
+docker restart mysql_test_10
+docker exec -it mysql_test_10 bash
+mysql -uroot -p123456
+
+create database test1;
+create table test1.actor (actor_id int not null, first_name varchar(100), last_name varchar(100), last_update timestamp);
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+
+
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=6610,
+MASTER_LOG_FILE = 'mysql-bin.000001'
+MASTER_LOG_POS = 4;
+START SLAVE;
+
+
+
+0x10事件编号变成：0x28
+Event 0x28
+
+
+docker rm -f mysql_slave_10
+docker run -dit --name mysql_slave_10 -p 6612:3306 -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mysql:8.0.20
+docker exec -it mysql_slave_10 bash
+cat >> /etc/mysql/conf.d/docker.cnf <<EOF
+log_bin=/var/lib/mysql/mysql-bin
+server_id=1434567890
+max_binlog_size=500M
+gtid_mode=ON
+enforce_gtid_consistency=1
+EOF
+exit
+docker restart mysql_slave_10
+docker exec -it mysql_slave_10 bash
+mysql -uroot -p123456
+INSTALL PLUGIN rpl_semi_sync_slave SONAME 'semisync_slave.so';
+set global rpl_semi_sync_slave_enabled = 1;
+
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=6610,
+MASTER_LOG_FILE = 'mysql-bin.000001'
+MASTER_LOG_POS = 4,
+get_master_public_key=1;
+START SLAVE;
+
+
+
+STOP SLAVE;
+reset master;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='192.168.101.110',
+MASTER_USER='root',
+MASTER_PASSWORD='4J-07~iaz:mm',
+MASTER_AUTO_POSITION=0,
+MASTER_LOG_FILE='mysql-bin.000001',
+MASTER_LOG_POS=4,
+MASTER_PORT=9527,
+get_master_public_key=1;
+START SLAVE;
+
+
+Aella Server: skip_ssl=1
+MySQL client:
+
+mysql -h192.168.101.110 -uroot -p"4J-07~iaz:mm" -P9527 --get-server-public-key
+
+
+### 备库 stop slave; start slave 后报错，
+### Error '@@SESSION.GTID_NEXT cannot be set to ANONYMOUS when @@GLOBAL.GTID_MODE = ON.' on query.
+### 原因是 启动复制是通过  MASTER_LOG_FILE & MASTER_LOG_POS。
+### 解决办法：通过 配置 MASTER_AUTO_POSITION=1 重启复制。
+
+STOP SLAVE;
+reset master;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='192.168.101.110',
+MASTER_USER='root',
+MASTER_PASSWORD='4J-07~iaz:mm',
+MASTER_AUTO_POSITION=1,
+MASTER_PORT=9527,
+MASTER_SSL=1,
+MASTER_SSL_VERIFY_SERVER_CERT=0; 
+START SLAVE;
+
+
+-----------
+STOP SLAVE;
+reset master;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='192.168.101.110',
+MASTER_USER='root',
+MASTER_PASSWORD='4J-07~iaz:mm',
+MASTER_LOG_FILE='mysql-bin.000001',
+MASTER_LOG_POS=4,
+MASTER_PORT=9527;
+START SLAVE;
+
+
+
+
+
+
+
+-----------------------------------------SKIP_SSL-----------------------------------------
+-----------------------------------------get_master_public_key-----------------------------------------
+
+docker rm -f mysql_810_2
+docker run -dit --name mysql_810_2 -p 5410:3306 -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mysql:8.1.0
+docker exec -it mysql_810_2 bash
+cat >> /etc/mysql/conf.d/mysqld.cnf <<EOF
+[mysqld]
+log_bin=/var/lib/mysql/mysql-bin
+server_id=1234567791
+max_binlog_size=500M
+gtid_mode=ON
+enforce_gtid_consistency=1
+skip_ssl
+EOF
+exit
+docker restart mysql_810_2
+docker exec -it mysql_810_2 bash
+mysql -uroot -p123456
+INSTALL PLUGIN rpl_semi_sync_master SONAME 'semisync_master.so';
+set global rpl_semi_sync_master_enabled = 1;
+select @@rpl_semi_sync_master_enabled;
+create database test1;
+create table test1.actor (actor_id int not null, first_name varchar(100), last_name varchar(100), last_update timestamp);
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+
+SET @@SESSION.GTID_NEXT= '5361dfa2-b1b9-11f0-ae67-9673fa3a44e8:10';
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+SET @@SESSION.GTID_NEXT= '5361dfa2-b1b9-11f0-ae67-9673fa3a44e8:11';
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+exit
+mysql -uroot -p123456
+insert into test1.actor values (2, 'lbk', 'xxxxx', now());
+
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=5410,
+MASTER_AUTO_POSITION=1,
+get_master_public_key=1;
+START SLAVE;
+
+
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4411,
+MASTER_AUTO_POSITION=1,
+get_master_public_key=1;
+START SLAVE;
+
+
+
+sysbench /sysbench-1.0.20/tests/include/oltp_legacy/oltp.lua --mysql-host=172.17.0.4 --mysql-port=3306 --mysql-user=root --mysql-password=123456 \
+--oltp-test-mode=complex --oltp-tables-count=10 --oltp-tables-size=10000 --threads=2 --time=120 --report-interval=10 prepare
+
+sysbench /sysbench-1.0.20/tests/include/oltp_legacy/oltp.lua --mysql-host=172.17.0.4 --mysql-port=3306 --mysql-user=root --mysql-password=123456 \
+--oltp-tables-count=10 --oltp-tables-size=1000000 --threads=10 --time=120 --report-interval=10 run
+
+
+
+
+docker run -dit --name mysql_test_01 -p 3310:3306 -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mysql:8.0.43
+docker exec -it mysql_test_01 bash
+cat > /etc/mysql/conf.d/mysqld.cnf <<EOF
+[mysqld]
+log_bin=/var/lib/mysql/mysql-bin
+server_id=1234567890
+max_binlog_size=500M
+EOF
+exit
+docker restart mysql_test_01
+docker exec -it mysql_test_01 bash
+mysql -uroot -p123456
+
+create database test1;
+create table test1.actor (actor_id int not null, first_name varchar(100), last_name varchar(100), last_update timestamp);
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+
+
+
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='172.17.0.5',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=3306,
+MASTER_LOG_FILE = 'mysql-bin.000001'
+MASTER_LOG_POS = 4,
+get_master_public_key=1;
+START SLAVE;

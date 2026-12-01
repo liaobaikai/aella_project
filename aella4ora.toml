@@ -1,0 +1,323 @@
+[aella]
+#-----------------------------------------------------------------------------
+# Name          : port
+# Datatype      : Integer
+# Scope         : Global
+# Dynamic       : No
+# Description   : server port
+# Valid values  : 1000 to 65535
+# Default value : 9527
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# port = 9527
+
+#-----------------------------------------------------------------------------
+# Name          : max_connections
+# Datatype      : Integer
+# Scope         : Global
+# Dynamic       : No
+# Description   : The maximum permitted number of simultaneous client connections
+# Valid values  : 1 to 100000
+# Default value : 151
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# max_connections = 151
+
+#-----------------------------------------------------------------------------
+# Name          : conn_buf_init_size
+# Datatype      : Integer
+# Scope         : Global
+# Dynamic       : No
+# Description   : The log buffer init size when connection created.
+# Valid values  : 1024 to 2000000000 (1KB~2.79GB)
+# Default value : 1048576 (1MB)
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# conn_buf_init_size = 1048576
+
+
+#-----------------------------------------------------------------------------
+# Name          : net_read_timeout
+# Datatype      : Integer
+# Scope         : Global
+# Dynamic       : No
+# Description   : The number of seconds to wait for more data from a connection before aborting the read. 
+# Valid values  : 1 to 31536000
+# Default value : 1800
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# net_read_timeout = 1800
+
+#-----------------------------------------------------------------------------
+# Name          : basedir
+# Datatype      : File name
+# Scope         : Global
+# Dynamic       : No
+# Description   : The path to the Aella Server installation base directory.
+# Default value : None
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# basedir = "./"
+
+#-----------------------------------------------------------------------------
+# Name          : datadir
+# Datatype      : String
+# Scope         : Global
+# Dynamic       : No
+# Description   : The path to the Aella server data directory
+# Default value : ${basedir}/data
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# datadir = "./dbs"
+
+
+#-----------------------------------------------------------------------------
+# Name          : standby_archive_dest
+# Datatype      : String
+# Scope         : Global
+# Dynamic       : No
+# Description   : standby archive dest
+# Valid values  : Path
+# Default value : "${basedir}/dbs/%d"
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# standby_archive_dest = "./dbs/%d"
+
+#-----------------------------------------------------------------------------
+# Name          : log_archive_format
+# Datatype      : String
+# Scope         : Global
+# Dynamic       : No
+# Description   : log archive format
+#                 The following variables can be used in the format:
+#                 - %n database name, It is unfriendly
+#                 - %s log sequence number
+#                 - %S log sequence number, zero filled
+#                 - %t thread number
+#                 - %T thread number, zero filled
+#                 - %a activation ID
+#                 - %d database ID
+#                 - %r resetlogs ID that ensures unique names are constructed for the archived log files across multiple incarnations of the database
+# Valid values  : Any string that resolves to a valid filename
+# Default value : %d_%t_%s_%r.dbf
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# log_archive_format = "%d_%t_%s_%r.dbf"
+
+#-----------------------------------------------------------------------------
+# Name          : db_unique_names
+# Datatype      : String
+# Scope         : Global
+# Dynamic       : No
+# Description   : database unique names
+#                 Maximum allow 10 primary databases to logon
+# Valid values  : aella, aella1, aella2, aella3, aella4, aella5, aella6, aella7, aella8, aella9
+# Default value : None
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+db_unique_names = [
+    "aella",
+    "aella1",
+    "aella2",
+    "aella3",
+    "aella4",
+    "aella5",
+    "aella6",
+    "aella7",
+    "aella8",
+    "aella9",
+]
+
+#-----------------------------------------------------------------------------
+# Name          : ip_rule_limits
+# Datatype      : String
+# Scope         : Global
+# Dynamic       : No
+# Description   : Limits client access to aella server
+# Valid values  : %, 0.0.0.0/24, 0.0.0.0/16, 0.0.0.0, ...
+# Default value : %
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# ip_rule_limits = ["%"]
+
+
+#-----------------------------------------------------------------------------
+# Name          : enable_checksum
+# Datatype      : Boolean
+# Scope         : Global
+# Dynamic       : No
+# Description   : Enable checksum of each redo block
+# Valid values  : true, false
+# Default value : false
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+enable_checksum = true
+
+#-----------------------------------------------------------------------------
+# Name          : fixed_redo_header_on_switch
+# Datatype      : Boolean
+# Scope         : Global
+# Dynamic       : No
+# Description   : Enable fixed redo header on Current to Archive
+# Valid values  : true, false
+# Default value : true
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# fixed_redo_header_on_switch = true
+
+#-----------------------------------------------------------------------------
+# Name          : readonly_on_close
+# Datatype      : Boolean
+# Scope         : Global
+# Dynamic       : No
+# Description   : Set read only after ARCHIVE log file closed. It doesn't work for the CURRENT log.
+# Valid values  : true, false
+# Default value : true
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# readonly_on_close = true
+
+[inst.aella]
+#-----------------------------------------------------------------------------
+# Name          : id
+# Datatype      : Integer
+# Scope         : Global
+# Dynamic       : No
+# Description   : The ID for currrent aella instance, for expand services
+# Valid values  : [aella..aella9] = [973382711,695579728,3175182379,3057392586,
+#                                             411205252,1157782588, 2437498427, 
+#                                           2977679196, 3311744783, 3668120508]
+# Default value : 
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# id = 123 
+
+#-----------------------------------------------------------------------------
+# Name          : lsq
+# Datatype      : Integer
+# Scope         : Global
+# Dynamic       : No
+# Description   : Low seqeuence of thread for Gap tasks
+# Valid values  : 4294967295
+# Default value : 0
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# lsq = { "thrd1" = 300, "thrd2" = 300 }
+# lsq = { "thrd1" = 959 }
+
+#-----------------------------------------------------------------------------
+# Name          : hsq
+# Datatype      : Integer
+# Scope         : Global
+# Dynamic       : No
+# Description   : High seqeuence of thread for Gap tasks
+# Valid values  : 4294967295
+# Default value : 0
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# hsq = { "thrd1" = 310, "thrd2" = 300 }
+# hsq = { "thrd1" = 962 }
+
+#-----------------------------------------------------------------------------
+# Name          : time_zone
+# Datatype      : String
+# Scope         : Global
+# Dynamic       : No
+# Description   : The current source time zone.
+# Valid values  : "UTC", "+08:00", "Asia/Shanghai"
+# Default value : "Asia/Shanghai"
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# time_zone = "UTC"
+
+#-----------------------------------------------------------------------------
+# Name          : datetime_format
+# Datatype      : String
+# Scope         : Global
+# Dynamic       : No
+# Description   : The scn datetime.
+# Valid values  : 
+# | Spec. | Example  | Description                                                                |
+# |-------|----------|----------------------------------------------------------------------------|
+# |       |          | **DATE SPECIFIERS:**                                                       |
+# | `%Y`  | `2001`   | The full proleptic Gregorian year, zero-padded to 4 digits. chrono supports years from -262144 to 262143. Note: years before 1 BCE or after 9999 CE, require an initial sign (+/-).|
+# | `%C`  | `20`     | The proleptic Gregorian year divided by 100, zero-padded to 2 digits. [^1] |
+# | `%y`  | `01`     | The proleptic Gregorian year modulo 100, zero-padded to 2 digits. [^1]     |
+# |       |          |                                                                            |
+# | `%q`  | `1`      | Quarter of year (1-4)                                                      |
+# | `%m`  | `07`     | Month number (01--12), zero-padded to 2 digits.                            |
+# | `%b`  | `Jul`    | Abbreviated month name. Always 3 letters.                                  |
+# | `%B`  | `July`   | Full month name. Also accepts corresponding abbreviation in parsing.       |
+# | `%h`  | `Jul`    | Same as `%b`.                                                              |
+# |       |          |                                                                            |
+# | `%d`  | `08`     | Day number (01--31), zero-padded to 2 digits.                              |
+# | `%e`  | ` 8`     | Same as `%d` but space-padded. Same as `%_d`.                              |
+# |       |          |                                                                            |
+# | `%a`  | `Sun`    | Abbreviated weekday name. Always 3 letters.                                |
+# | `%A`  | `Sunday` | Full weekday name. Also accepts corresponding abbreviation in parsing.     |
+# | `%w`  | `0`      | Sunday = 0, Monday = 1, ..., Saturday = 6.                                 |
+# | `%u`  | `7`      | Monday = 1, Tuesday = 2, ..., Sunday = 7. (ISO 8601)                       |
+# |       |          |                                                                            |
+# | `%U`  | `28`     | Week number starting with Sunday (00--53), zero-padded to 2 digits. [^2]   |
+# | `%W`  | `27`     | Same as `%U`, but week 1 starts with the first Monday in that year instead.|
+# |       |          |                                                                            |
+# | `%G`  | `2001`   | Same as `%Y` but uses the year number in ISO 8601 week date. [^3]          |
+# | `%g`  | `01`     | Same as `%y` but uses the year number in ISO 8601 week date. [^3]          |
+# | `%V`  | `27`     | Same as `%U` but uses the week number in ISO 8601 week date (01--53). [^3] |
+# |       |          |                                                                            |
+# | `%j`  | `189`    | Day of the year (001--366), zero-padded to 3 digits.                       |
+# |       |          |                                                                            |
+# | `%D`  | `07/08/01`    | Month-day-year format. Same as `%m/%d/%y`.                            |
+# | `%x`  | `07/08/01`    | Locale's date representation (e.g., 12/31/99).                        |
+# | `%F`  | `2001-07-08`  | Year-month-day format (ISO 8601). Same as `%Y-%m-%d`.                 |
+# | `%v`  | ` 8-Jul-2001` | Day-month-year format. Same as `%e-%b-%Y`.                            |
+# |       |          |                                                                            |
+# |       |          | **TIME SPECIFIERS:**                                                       |
+# | `%H`  | `00`     | Hour number (00--23), zero-padded to 2 digits.                             |
+# | `%k`  | ` 0`     | Same as `%H` but space-padded. Same as `%_H`.                              |
+# | `%I`  | `12`     | Hour number in 12-hour clocks (01--12), zero-padded to 2 digits.           |
+# | `%l`  | `12`     | Same as `%I` but space-padded. Same as `%_I`.                              |
+# |       |          |                                                                            |
+# | `%P`  | `am`     | `am` or `pm` in 12-hour clocks.                                            |
+# | `%p`  | `AM`     | `AM` or `PM` in 12-hour clocks.                                            |
+# |       |          |                                                                            |
+# | `%M`  | `34`     | Minute number (00--59), zero-padded to 2 digits.                           |
+# | `%S`  | `60`     | Second number (00--60), zero-padded to 2 digits. [^4]                      |
+# | `%f`  | `26490000`    | Number of nanoseconds since last whole second. [^7]                   |
+# | `%.f` | `.026490`| Decimal fraction of a second. Consumes the leading dot. [^7]               |
+# | `%.3f`| `.026`        | Decimal fraction of a second with a fixed length of 3.                |
+# | `%.6f`| `.026490`     | Decimal fraction of a second with a fixed length of 6.                |
+# | `%.9f`| `.026490000`  | Decimal fraction of a second with a fixed length of 9.                |
+# | `%3f` | `026`         | Decimal fraction of a second like `%.3f` but without the leading dot. |
+# | `%6f` | `026490`      | Decimal fraction of a second like `%.6f` but without the leading dot. |
+# | `%9f` | `026490000`   | Decimal fraction of a second like `%.9f` but without the leading dot. |
+# |       |               |                                                                       |
+# | `%R`  | `00:34`       | Hour-minute format. Same as `%H:%M`.                                  |
+# | `%T`  | `00:34:60`    | Hour-minute-second format. Same as `%H:%M:%S`.                        |
+# | `%X`  | `00:34:60`    | Locale's time representation (e.g., 23:13:48).                        |
+# | `%r`  | `12:34:60 AM` | Locale's 12 hour clock time. (e.g., 11:11:04 PM). Falls back to `%X` if the locale does not have a 12 hour clock format. |
+# |       |          |                                                                            |
+# |       |          | **TIME ZONE SPECIFIERS:**                                                  |
+# | `%Z`  | `ACST`   | Local time zone name. Skips all non-whitespace characters during parsing. Identical to `%:z` when formatting. [^8] |
+# | `%z`  | `+0930`  | Offset from the local time to UTC (with UTC being `+0000`).                |
+# | `%:z` | `+09:30` | Same as `%z` but with a colon.                                             |
+# |`%::z`|`+09:30:00`| Offset from the local time to UTC with seconds.                            |
+# |`%:::z`| `+09`    | Offset from the local time to UTC without minutes.                         |
+# | `%#z` | `+09`    | *Parsing only:* Same as `%z` but allows minutes to be missing or present.  |
+# |       |          |                                                                            |
+# |       |          | **DATE & TIME SPECIFIERS:**                                                |
+# |`%c`|`Sun Jul  8 00:34:60 2001`|Locale's date and time (e.g., Thu Mar  3 23:05:25 2005).       |
+# | `%+`  | `2001-07-08T00:34:60.026490+09:30` | ISO 8601 / RFC 3339 date & time format. [^5]     |
+# |       |               |                                                                       |
+# | `%s`  | `994518299`   | UNIX timestamp, the number of seconds since 1970-01-01 00:00 UTC. [^6]|
+# |       |          |                                                                            |
+# |       |          | **SPECIAL SPECIFIERS:**                                                    |
+# | `%t`  |          | Literal tab (`\t`).                                                        |
+# | `%n`  |          | Literal newline (`\n`).                                                    |
+# | `%%`  |          | Literal percent sign.                                                      |
+#
+# Default value : "%m/%d/%y %H:%M:%S"
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+datetime_format = "%H:%M:%S %:z"
+

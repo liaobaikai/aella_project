@@ -1,0 +1,5 @@
+cd /data/oGRecorder/src/interface
+bindgen gr_api.h -o bindings.rs -- -I/usr/include -I/usr/lib/gcc/aarch64-openEuler-linux/12/include
+
+
+bindgen gr_api.h -o bindings.rs -- -I/usr/include -I/usr/lib/gcc/x86_64-openEuler-linux/12/include

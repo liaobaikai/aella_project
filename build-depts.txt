@@ -1,0 +1,11 @@
+
+yum install -y git
+yum install -y clang
+
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+
+git clone https://gitee.com/bkkkkkkk/aella_project.git
+. "$HOME/.cargo/env"
+cd aella_project/
+
+cargo build --release

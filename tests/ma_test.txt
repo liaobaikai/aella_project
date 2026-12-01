@@ -1,0 +1,725 @@
+
+docker rm -f ma_test_01
+docker run -dit --name ma_test_01 -p 4410:3306 -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mariadb:12.0.2
+docker exec -it ma_test_01 bash
+cat >> /etc/mysql/mariadb.conf.d/05-skipcache.cnf<<EOF
+log_bin=/var/lib/mysql/mysql-bin
+server_id=1234567890
+max_binlog_size=500M
+EOF
+exit
+docker restart ma_test_01
+docker exec -it ma_test_01 bash
+mariadb -uroot -p123456
+
+create database test1;
+create table test1.actor (actor_id int not null, first_name varchar(100), last_name varchar(100), last_update timestamp);
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+
+
+
+STOP SLAVE;
+reset slave;
+SET GLOBAL gtid_slave_pos='0-1234567890-0';
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4410,
+MASTER_USE_GTID = slave_pos
+FOR CHANNEL '1234567890';
+START SLAVE;
+
+0-1234567890-0 开始，数据库从end_log_pos=285开始发送，这个跟10.3.39有些区别
+
+format_descriptor_event事件：end_log_pos=0
+缺少事件：
+    # at 256
+    #250930 15:12:01 server id 1234567890  end_log_pos 285 CRC32 0x9ce3e477 	Gtid list []
+
+
+
+```
+09 30 22:11:14.500  INFO 26797325 aella::rpl::slave:157    : Connected to MariaDB Server 12.0.2
+09 30 22:11:14.501  INFO 26797325 aella::rpl::slave:862    : GTID registration: the requested GTID "0-1234567890-0"
+09 30 22:11:14.504  INFO 26797325 aella::rpl::slave:323    : The slave I/O thread start with log_filename "" and log_pos 4
+09 30 22:11:14.507  INFO 26797327 aella::rpl::slave:497    : Fake ROTATE event, skip.
+09 30 22:11:14.509  INFO 26797327 aella::rpl::slave:532    : Rotated log to mysql-bin.000001 285
+09 30 22:11:14.509  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:01
+09 30 22:11:14.509  INFO 26797327 aella::rpl::slave:742    : Event 1 0x0f at mysql-bin.000001 285, behind 25153s, up
+09 30 22:11:14.510  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:01
+09 30 22:11:14.510  INFO 26797327 aella::rpl::slave:742    : Event 2 0xa1 at mysql-bin.000001 328, behind 25153s, up
+09 30 22:11:14.512  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:21
+09 30 22:11:14.516  INFO 26797327 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 370, behind 25133s, up, Gtid 0-1234567890-1
+09 30 22:11:14.517  INFO 26797327 aella::rpl::slave:551    : Fake Event 1 0xa3 at mysql-bin.000001 370, skip.
+09 30 22:11:14.517  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:21
+09 30 22:11:14.517  INFO 26797327 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 459, behind 25133s, up
+09 30 22:11:14.518  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:21
+09 30 22:11:14.518  INFO 26797325 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 501, behind 25133s, up, Gtid 0-1234567890-2
+09 30 22:11:14.518  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:21
+09 30 22:11:14.519  INFO 26797325 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 693, behind 25133s, up
+09 30 22:11:14.519  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:22
+09 30 22:11:14.519  INFO 26797325 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 735, behind 25132s, up, Gtid 0-1234567890-3
+09 30 22:11:14.520  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:22
+09 30 22:11:14.520  INFO 26797325 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 735, behind 25132s, up
+09 30 22:11:14.520  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:22
+09 30 22:11:14.521  INFO 26797325 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 890, behind 25132s, up
+09 30 22:11:14.521  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:02:45
+09 30 22:11:14.522  INFO 26797331 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 932, behind 22109s, up, Gtid 0-1234567890-4
+09 30 22:11:14.522  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:02:45
+09 30 22:11:14.522  INFO 26797331 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 932, behind 22109s, up
+09 30 22:11:14.523  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:02:45
+09 30 22:11:14.523  INFO 26797327 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 1087, behind 22109s, up
+09 30 22:11:14.524  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:19:36
+09 30 22:11:14.524  INFO 26797331 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 1129, behind 21098s, up, Gtid 0-1234567890-5
+09 30 22:11:14.524  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:19:36
+09 30 22:11:14.525  INFO 26797331 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 1129, behind 21098s, up
+09 30 22:11:14.525  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:19:36
+09 30 22:11:14.525  INFO 26797331 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 1284, behind 21098s, up
+09 30 22:11:14.526  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:19:55
+09 30 22:11:14.526  INFO 26797327 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 1326, behind 21079s, up, Gtid 0-1234567890-6
+09 30 22:11:14.526  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:19:55
+09 30 22:11:14.527  INFO 26797327 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 1326, behind 21079s, up
+09 30 22:11:14.528  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:19:55
+09 30 22:11:14.528  INFO 26797331 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 1481, behind 21079s, up
+09 30 22:11:14.529  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:24:20
+09 30 22:11:14.529  INFO 26797327 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 1523, behind 20814s, up, Gtid 0-1234567890-7
+09 30 22:11:14.530  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:24:20
+09 30 22:11:14.530  INFO 26797327 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 1523, behind 20814s, up
+09 30 22:11:14.532  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:24:20
+09 30 22:11:14.533  INFO 26797331 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 1678, behind 20814s, up
+09 30 22:11:14.534  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:40:56
+09 30 22:11:14.534  INFO 26797327 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 1720, behind 19818s, up, Gtid 0-1234567890-8
+09 30 22:11:14.534  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:40:56
+09 30 22:11:14.535  INFO 26797327 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 1720, behind 19818s, up
+09 30 22:11:14.535  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:40:56
+09 30 22:11:14.536  INFO 26797331 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 1875, behind 19818s, up
+09 30 22:11:14.536  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:43:40
+09 30 22:11:14.537  INFO 26797327 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 1917, behind 19654s, up, Gtid 0-1234567890-9
+09 30 22:11:14.537  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:43:40
+09 30 22:11:14.537  INFO 26797327 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 1917, behind 19654s, up
+09 30 22:11:14.537  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:43:40
+09 30 22:11:14.538  INFO 26797325 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 2077, behind 19654s, up
+09 30 22:11:14.538  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:45:36
+09 30 22:11:14.538  INFO 26797327 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 2119, behind 19538s, up, Gtid 0-1234567890-10
+09 30 22:11:14.538  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:45:36
+09 30 22:11:14.538  INFO 26797327 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 2119, behind 19538s, up
+09 30 22:11:14.539  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:45:36
+09 30 22:11:14.539  INFO 26797325 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 2279, behind 19538s, up
+09 30 22:11:14.539  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:48:42
+09 30 22:11:14.540  INFO 26797325 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 2321, behind 19352s, up, Gtid 0-1234567890-11
+09 30 22:11:14.540  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:48:42
+09 30 22:11:14.540  INFO 26797325 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 2321, behind 19352s, up
+09 30 22:11:14.540  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:48:42
+09 30 22:11:14.541  INFO 26797327 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 2481, behind 19352s, up
+09 30 22:11:14.541  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:49:33
+09 30 22:11:14.541  INFO 26797331 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 2523, behind 19301s, up, Gtid 0-1234567890-12
+09 30 22:11:14.542  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:49:33
+09 30 22:11:14.542  INFO 26797331 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 2523, behind 19301s, up
+09 30 22:11:14.542  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:49:33
+09 30 22:11:14.542  INFO 26797327 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 2683, behind 19301s, up
+09 30 22:11:14.543  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:51:24
+09 30 22:11:14.543  INFO 26797331 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 2725, behind 19190s, up, Gtid 0-1234567890-13
+09 30 22:11:14.543  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:51:24
+09 30 22:11:14.543  INFO 26797331 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 2725, behind 19190s, up
+09 30 22:11:14.544  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:51:24
+09 30 22:11:14.544  INFO 26797325 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 2885, behind 19190s, up
+09 30 22:11:14.544  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:52:56
+09 30 22:11:14.545  INFO 26797331 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 2927, behind 19098s, up, Gtid 0-1234567890-14
+09 30 22:11:14.545  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:52:56
+09 30 22:11:14.545  INFO 26797331 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 2927, behind 19098s, up
+09 30 22:11:14.545  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:52:56
+09 30 22:11:14.546  INFO 26797331 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 3087, behind 19098s, up
+```
+
+
+
+docker rm -f ma_test_03
+docker run -dit --name ma_test_03 -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mariadb:12.0.2
+docker exec -it ma_test_03 bash
+mariadb -uroot -p123456
+
+set @@global.version='12.0.0';
+select @@global.version;
+
+STOP SLAVE;
+reset slave;
+SET GLOBAL gtid_slave_pos='0-1234567890-0';
+CHANGE MASTER TO
+MASTER_HOST='172.24.224.1',
+MASTER_USER='root',
+MASTER_PASSWORD='J-Za2XJ#mwai',
+MASTER_SSL_VERIFY_SERVER_CERT=0,
+MASTER_PORT=4408,
+master_heartbeat_period=0,
+MASTER_USE_GTID = slave_pos;
+START SLAVE;
+
+show slave status\G
+
+[Note] Slave I/O thread: Falling back to Using_Gtid=No because master does not support GTIDs
+
+原因是Aella Server配置的版本号没有大于10
+
+
+
+
+
+
+
+
+
+
+
+---------------------------------------------------------------------------
+
+docker rm -f ma_test_10
+docker run -dit --name ma_test_10 -p 5510:3306 -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mariadb:11.8.3
+docker exec -it ma_test_10 bash
+cat >> /etc/mysql/mariadb.conf.d/05-skipcache.cnf<<EOF
+log_bin=/var/lib/mysql/mysql-bin
+server_id=2234567890
+max_binlog_size=500M
+EOF
+exit
+docker restart ma_test_10
+docker exec -it ma_test_10 bash
+mariadb -uroot -p123456
+
+create database test1;
+create table test1.actor (actor_id int not null, first_name varchar(100), last_name varchar(100), last_update timestamp);
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+
+
+
+
+STOP SLAVE;
+reset slave;
+SET GLOBAL gtid_slave_pos='0-1-0';
+CHANGE MASTER TO
+MASTER_HOST='192.168.101.107',
+MASTER_USER='root',
+MASTER_PASSWORD='PKSUrgZ4u#Ny',
+MASTER_PORT=9527,
+MASTER_USE_GTID = slave_pos;
+START SLAVE;
+
+
+STOP SLAVE for channel 'ma_5510';
+reset slave for channel 'ma_5510';
+SET GLOBAL gtid_slave_pos='0-2234567890-0';
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=5510,
+MASTER_USE_GTID = slave_pos,
+for channel 'ma_5510';
+START SLAVE for channel 'ma_5510';
+
+
+09 30 22:09:17.371  INFO 26797327 aella::rpl::slave:157    : Connected to MariaDB Server 11.8.3
+09 30 22:09:17.371  INFO 26797327 aella::rpl::slave:862    : GTID registration: the requested GTID "0-2234567890-0"
+09 30 22:09:17.373  INFO 26797327 aella::rpl::slave:323    : The slave I/O thread start with log_filename "" and log_pos 4
+09 30 22:09:17.374  INFO 26797325 aella::rpl::slave:497    : Fake ROTATE event, skip.
+09 30 22:09:17.375  INFO 26797325 aella::rpl::slave:532    : Rotated log to mysql-bin.000001 285
+09 30 22:09:17.376  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:05:35
+09 30 22:09:17.376  INFO 26797325 aella::rpl::slave:742    : Event 1 0x0f at mysql-bin.000001 285, behind 18222s, up
+09 30 22:09:17.376  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:05:35
+09 30 22:09:17.376  INFO 26797325 aella::rpl::slave:742    : Event 2 0xa1 at mysql-bin.000001 328, behind 18222s, up
+09 30 22:09:17.376  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:06:20
+09 30 22:09:17.376  INFO 26797325 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 370, behind 18177s, up, Gtid 0-2234567890-1
+09 30 22:09:17.378  INFO 26797325 aella::rpl::slave:551    : Fake Event 1 0xa3 at mysql-bin.000001 370, skip.
+09 30 22:09:17.379  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:06:20
+09 30 22:09:17.379  INFO 26797325 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 459, behind 18177s, up
+09 30 22:09:17.379  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:06:20
+09 30 22:09:17.379  INFO 26797327 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 501, behind 18177s, up, Gtid 0-2234567890-2
+09 30 22:09:17.380  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:06:20
+09 30 22:09:17.380  INFO 26797327 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 693, behind 18177s, up
+09 30 22:09:17.381  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:06:20
+09 30 22:09:17.381  INFO 26797327 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 735, behind 18177s, up, Gtid 0-2234567890-3
+09 30 22:09:17.381  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:06:20
+09 30 22:09:17.381  INFO 26797327 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 735, behind 18177s, up
+09 30 22:09:17.381  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:06:20
+09 30 22:09:17.381  INFO 26797331 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 890, behind 18177s, up
+
+
+
+----------------------------------------------------------------------------------------------------
+
+
+STOP SLAVE;
+reset slave;
+SET GLOBAL gtid_slave_pos='0-1235-0';
+CHANGE MASTER TO
+MASTER_HOST='gzdsg.baikai.top',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4408,
+MASTER_USE_GTID = slave_pos;
+START SLAVE;
+
+
+09 30 22:08:21.226  INFO 26797327 aella::rpl::slave:157    : Connected to MariaDB Server 10.3.39
+09 30 22:08:21.240  INFO 26797327 aella::rpl::slave:862    : GTID registration: the requested GTID "0-1235-0"
+09 30 22:08:21.285  INFO 26797327 aella::rpl::slave:323    : The slave I/O thread start with log_filename "" and log_pos 4
+09 30 22:08:21.301  INFO 26797331 aella::rpl::slave:497    : Fake ROTATE event, skip.
+09 30 22:08:21.302  INFO 26797331 aella::rpl::slave:532    : Rotated log to mysql-bin.000001 4
+09 30 22:08:21.302  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:24:39
+09 30 22:08:21.302  INFO 26797331 aella::rpl::slave:742    : Event 1 0x0f at mysql-bin.000001 256, behind 17022s, up
+09 30 22:08:21.303  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:24:39
+09 30 22:08:21.303  INFO 26797331 aella::rpl::slave:742    : Event 2 0xa3 at mysql-bin.000001 285, behind 17022s, up
+09 30 22:08:21.303  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:24:39
+09 30 22:08:21.303  INFO 26797331 aella::rpl::slave:742    : Event 3 0xa1 at mysql-bin.000001 328, behind 17022s, up
+09 30 22:08:21.303  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:25:00
+09 30 22:08:21.303  INFO 26797327 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 370, behind 17001s, up, Gtid 0-1235-1
+09 30 22:08:21.304  INFO 26797327 aella::rpl::slave:551    : Fake Event 1 0xa3 at mysql-bin.000001 370, skip.
+09 30 22:08:21.304  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:25:00
+09 30 22:08:21.304  INFO 26797327 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 459, behind 17001s, up
+09 30 22:08:21.304  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:25:01
+09 30 22:08:21.304  INFO 26797331 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 501, behind 17000s, up, Gtid 0-1235-2
+09 30 22:08:21.304  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:25:01
+09 30 22:08:21.305  INFO 26797331 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 684, behind 17000s, up
+09 30 22:08:21.305  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:25:02
+09 30 22:08:21.305  INFO 26797331 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 726, behind 16999s, up, Gtid 0-1235-3
+09 30 22:08:21.305  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:25:02
+09 30 22:08:21.305  INFO 26797331 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 846, behind 16999s, up
+09 30 22:08:21.305  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 09:25:02
+09 30 22:08:21.305  INFO 26797327 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 877, behind 16999s, up
+
+
+----------------------------------------------------------------------------------------------------
+
+
+docker rm -f ma_test_11
+docker run -dit --name ma_test_11 -p 6610:3306 -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mariadb:10.11.14
+docker exec -it ma_test_11 bash
+cat >> /etc/mysql/mariadb.conf.d/05-skipcache.cnf<<EOF
+log_bin=/var/lib/mysql/mysql-bin
+server_id=3234567890
+max_binlog_size=500M
+EOF
+exit
+docker restart ma_test_11
+docker exec -it ma_test_11 bash
+mariadb -uroot -p123456
+
+create database test1;
+create table test1.actor (actor_id int not null, first_name varchar(100), last_name varchar(100), last_update timestamp);
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+
+
+STOP SLAVE;
+reset slave;
+SET GLOBAL gtid_slave_pos='0-3234567890-0';
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=6610,
+MASTER_USE_GTID = slave_pos;
+START SLAVE;
+
+
+
+09 30 22:14:47.452  INFO 26797331 aella::rpl::slave:157    : Connected to MariaDB Server 10.11.14
+09 30 22:14:47.453  INFO 26797331 aella::rpl::slave:862    : GTID registration: the requested GTID "0-3234567890-0"
+09 30 22:14:47.456  INFO 26797331 aella::rpl::slave:323    : The slave I/O thread start with log_filename "" and log_pos 4
+09 30 22:14:47.462  INFO 26797325 aella::rpl::slave:497    : Fake ROTATE event, skip.
+09 30 22:14:47.464  INFO 26797325 aella::rpl::slave:532    : Rotated log to mysql-bin.000001 4
+09 30 22:14:47.465  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 14:13:44
+09 30 22:14:47.465  INFO 26797325 aella::rpl::slave:742    : Event 1 0x0f at mysql-bin.000001 256, behind 63s, up
+09 30 22:14:47.466  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 14:13:44
+09 30 22:14:47.466  INFO 26797325 aella::rpl::slave:742    : Event 2 0xa3 at mysql-bin.000001 285, behind 63s, up
+09 30 22:14:47.467  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 14:13:44
+09 30 22:14:47.468  INFO 26797325 aella::rpl::slave:742    : Event 3 0xa1 at mysql-bin.000001 328, behind 63s, up
+09 30 22:14:47.469  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 14:13:54
+09 30 22:14:47.470  INFO 26797331 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 370, behind 53s, up, Gtid 0-3234567890-1
+09 30 22:14:47.471  INFO 26797331 aella::rpl::slave:551    : Fake Event 1 0xa3 at mysql-bin.000001 370, skip.
+09 30 22:14:47.473  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 14:13:54
+09 30 22:14:47.473  INFO 26797331 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 459, behind 53s, up
+09 30 22:14:47.474  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 14:13:54
+09 30 22:14:47.474  INFO 26797331 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 501, behind 53s, up, Gtid 0-3234567890-2
+09 30 22:14:47.475  INFO 26797331 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 14:13:54
+09 30 22:14:47.475  INFO 26797331 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 693, behind 53s, up
+09 30 22:14:47.476  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 14:13:55
+09 30 22:14:47.476  INFO 26797325 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 735, behind 52s, up, Gtid 0-3234567890-3
+09 30 22:14:47.476  INFO 26797325 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 14:13:55
+09 30 22:14:47.478  INFO 26797325 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 855, behind 52s, up
+09 30 22:14:47.479  INFO 26797327 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 14:13:55
+09 30 22:14:47.479  INFO 26797327 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 886, behind 52s, up
+
+
+----------------------------------------------------------------------------------------------------
+
+
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4410,
+MASTER_LOG_FILE = 'mysql-bin.000001'
+MASTER_LOG_POS = 4;
+START SLAVE;
+
+
+10 01 10:45:52.729  INFO 27433986 aella::rpl::slave:157    : Connected to MariaDB Server 12.0.2
+10 01 10:45:52.731  INFO 27433986 aella::rpl::slave:323    : The slave I/O thread start with log_filename "mysql-bin.000001" and log_pos 4
+10 01 10:45:52.834  INFO 27433986 aella::rpl::slave:497    : Fake ROTATE event, skip.
+10 01 10:45:52.835  INFO 27433986 aella::rpl::slave:532    : Rotated log to mysql-bin.000001 4
+10 01 10:45:52.835  INFO 27433986 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:01
+10 01 10:45:52.836  INFO 27433986 aella::rpl::slave:742    : Event 1 0x0f at mysql-bin.000001 256, behind 70431s, up
+10 01 10:45:52.836  INFO 27433986 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:01
+10 01 10:45:52.836  INFO 27433986 aella::rpl::slave:742    : Event 2 0xa3 at mysql-bin.000001 285, behind 70431s, up
+10 01 10:45:52.836  INFO 27433986 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:01
+10 01 10:45:52.837  INFO 27433986 aella::rpl::slave:742    : Event 3 0xa1 at mysql-bin.000001 328, behind 70431s, up
+10 01 10:45:52.837  INFO 27433990 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:21
+10 01 10:45:52.837  INFO 27433990 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 370, behind 70411s, up, Gtid 0-1234567890-1
+10 01 10:45:52.838  INFO 27433990 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:21
+10 01 10:45:52.838  INFO 27433990 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 459, behind 70411s, up
+10 01 10:45:52.839  INFO 27433990 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:21
+10 01 10:45:52.839  INFO 27433990 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 501, behind 70411s, up, Gtid 0-1234567890-2
+10 01 10:45:52.839  INFO 27433990 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:21
+10 01 10:45:52.839  INFO 27433990 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 693, behind 70411s, up
+10 01 10:45:52.840  INFO 27433990 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:22
+10 01 10:45:52.840  INFO 27433990 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 735, behind 70410s, up, Gtid 0-1234567890-3
+10 01 10:45:52.840  INFO 27433990 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:22
+10 01 10:45:52.840  INFO 27433990 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 0, behind 70410s, up
+10 01 10:45:52.840  INFO 27433986 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 07:12:22
+10 01 10:45:52.841  INFO 27433986 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 890, behind 70410s, up
+10 01 10:45:52.841  INFO 27433986 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:02:45
+10 01 10:45:52.841  INFO 27433986 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 932, behind 67387s, up, Gtid 0-1234567890-4
+10 01 10:45:52.842  INFO 27433986 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:02:45
+10 01 10:45:52.842  INFO 27433986 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 0, behind 67387s, up
+10 01 10:45:52.843  INFO 27433986 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:02:45
+10 01 10:45:52.843  INFO 27433986 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 1087, behind 67387s, up
+10 01 10:45:52.843  INFO 27433989 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:19:36
+10 01 10:45:52.843  INFO 27433989 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 1129, behind 66376s, up, Gtid 0-1234567890-5
+10 01 10:45:52.844  INFO 27433989 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:19:36
+10 01 10:45:52.844  INFO 27433989 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 0, behind 66376s, up
+10 01 10:45:52.844  INFO 27433989 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:19:36
+10 01 10:45:52.845  INFO 27433989 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 1284, behind 66376s, up
+10 01 10:45:52.845  INFO 27433990 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:19:55
+10 01 10:45:52.845  INFO 27433990 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 1326, behind 66357s, up, Gtid 0-1234567890-6
+10 01 10:45:52.846  INFO 27433990 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:19:55
+10 01 10:45:52.846  INFO 27433990 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 0, behind 66357s, up
+10 01 10:45:52.846  INFO 27433990 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:19:55
+10 01 10:45:52.846  INFO 27433990 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 1481, behind 66357s, up
+10 01 10:45:52.847  INFO 27433986 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:24:20
+10 01 10:45:52.847  INFO 27433986 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 1523, behind 66092s, up, Gtid 0-1234567890-7
+10 01 10:45:52.847  INFO 27433986 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:24:20
+10 01 10:45:52.848  INFO 27433986 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 0, behind 66092s, up
+10 01 10:45:52.848  INFO 27433986 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:24:20
+10 01 10:45:52.848  INFO 27433986 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 1678, behind 66092s, up
+10 01 10:45:52.849  INFO 27433989 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:40:56
+10 01 10:45:52.849  INFO 27433989 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 1720, behind 65096s, up, Gtid 0-1234567890-8
+10 01 10:45:52.849  INFO 27433989 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:40:56
+10 01 10:45:52.849  INFO 27433989 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 0, behind 65096s, up
+10 01 10:45:52.850  INFO 27433990 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:40:56
+10 01 10:45:52.850  INFO 27433990 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 1875, behind 65096s, up
+10 01 10:45:52.851  INFO 27433989 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:43:40
+10 01 10:45:52.851  INFO 27433989 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 1917, behind 64932s, up, Gtid 0-1234567890-9
+10 01 10:45:52.851  INFO 27433989 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:43:40
+10 01 10:45:52.852  INFO 27433989 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 0, behind 64932s, up
+10 01 10:45:52.852  INFO 27433989 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:43:40
+10 01 10:45:52.852  INFO 27433989 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 2077, behind 64932s, up
+10 01 10:45:52.853  INFO 27433986 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:45:36
+10 01 10:45:52.853  INFO 27433986 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 2119, behind 64816s, up, Gtid 0-1234567890-10
+10 01 10:45:52.853  INFO 27433986 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:45:36
+10 01 10:45:52.854  INFO 27433986 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 0, behind 64816s, up
+10 01 10:45:52.854  INFO 27433990 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:45:36
+10 01 10:45:52.854  INFO 27433990 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 2279, behind 64816s, up
+10 01 10:45:52.856  INFO 27433986 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:48:42
+10 01 10:45:52.856  INFO 27433986 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 2321, behind 64630s, up, Gtid 0-1234567890-11
+10 01 10:45:52.856  INFO 27433986 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:48:42
+10 01 10:45:52.856  INFO 27433986 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 0, behind 64630s, up
+10 01 10:45:52.856  INFO 27433990 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:48:42
+10 01 10:45:52.857  INFO 27433990 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 2481, behind 64630s, up
+10 01 10:45:52.857  INFO 27433986 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:49:33
+10 01 10:45:52.857  INFO 27433986 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 2523, behind 64579s, up, Gtid 0-1234567890-12
+10 01 10:45:52.857  INFO 27433986 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:49:33
+10 01 10:45:52.857  INFO 27433986 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 0, behind 64579s, up
+10 01 10:45:52.858  INFO 27433986 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:49:33
+10 01 10:45:52.858  INFO 27433986 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 2683, behind 64579s, up
+10 01 10:45:52.858  INFO 27433989 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:51:24
+10 01 10:45:52.858  INFO 27433989 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 2725, behind 64468s, up, Gtid 0-1234567890-13
+10 01 10:45:52.859  INFO 27433989 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:51:24
+10 01 10:45:52.859  INFO 27433989 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 0, behind 64468s, up
+10 01 10:45:52.859  INFO 27433989 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:51:24
+10 01 10:45:52.859  INFO 27433989 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 2885, behind 64468s, up
+10 01 10:45:52.860  INFO 27433990 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:52:56
+10 01 10:45:52.860  INFO 27433990 aella::rpl::slave:742    : Event 1 0xa2 at mysql-bin.000001 2927, behind 64376s, up, Gtid 0-1234567890-14
+10 01 10:45:52.860  INFO 27433990 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:52:56
+10 01 10:45:52.861  INFO 27433990 aella::rpl::slave:742    : Event 2 0x02 at mysql-bin.000001 0, behind 64376s, up
+10 01 10:45:52.861  INFO 27433990 aella::rpl::slave:610    : Semi-sync status off, db-time 2025-09-30 08:52:56
+10 01 10:45:52.861  INFO 27433990 aella::rpl::slave:742    : Event 3 0x10 at mysql-bin.000001 3087, behind 64376s, up
+
+
+
+经测试确认：
+mariadb 10 和 mariadb 11+ 的日志通过GTID拉取日志的时候，前奏事件会有一些差异。
+通过指定FILE_POS拉取日志也存在FDE事件不一致的情况，对于FDE事件，主要是描述整个文件的情况，不同的版本可能会有不同。
+
+
+cat >> /etc/mysql/mariadb.conf.d/05-skipcache.cnf<<EOF
+log_bin=/var/lib/mysql/mysql-bin
+server_id=3434567890
+max_binlog_size=500M
+log_bin_compress=1
+EOF
+exit
+docker restart ma_test_11
+docker exec -it ma_test_11 bash
+
+create database test1;
+create table test1.actor (actor_id int not null, first_name varchar(100), last_name varchar(100), last_update timestamp);
+insert into test1.actor values (1, 'lbk', 'xxxxx', now());
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4411,
+MASTER_LOG_FILE = 'mysql-bin.000004',
+MASTER_LOG_POS = 4;
+START SLAVE;
+
+压缩事务测试：默认256个字节才会压缩，但数据库会拆分多个事件，需要将256调整为32个字节
+set gloabl log_bin_compress = 1;
+set global log_bin_compress_min_len=32;
+
+
+MariaDB [(none)]> insert into test1.actor select * from test1.actor;
+Query OK, 1664 rows affected (0.020 sec)
+MariaDB [(none)]> update test1.actor set last_update = now();
+Query OK, 3328 rows affected (0.024 sec)
+
+11 02 13:01:50.391  INFO 304873 aella::rpl::slave:1592   : Event 0xa2 at mysql-bin.000001 70140, db-time 2025-11-02 05:01:50, behind 0s, up, Gtid 0-3434567890-25
+11 02 13:01:50.391  INFO 304873 aella::rpl::slave:1592   : Event 0xa0 at mysql-bin.000001 70205, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.392  INFO 304873 aella::rpl::slave:1592   : Event 0x13 at mysql-bin.000001 70262, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.392  INFO 304873 aella::rpl::slave:1592   : Event 0xa7 at mysql-bin.000001 70376, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.392  INFO 304873 aella::rpl::slave:1592   : Event 0xa7 at mysql-bin.000001 70490, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.392  INFO 304873 aella::rpl::slave:1592   : Event 0xa7 at mysql-bin.000001 70604, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.393  INFO 304873 aella::rpl::slave:1592   : Event 0xa7 at mysql-bin.000001 70718, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.393  INFO 304873 aella::rpl::slave:1592   : Event 0xa7 at mysql-bin.000001 70832, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.393  INFO 304873 aella::rpl::slave:1592   : Event 0xa7 at mysql-bin.000001 70946, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.393  INFO 304873 aella::rpl::slave:1592   : Event 0xa7 at mysql-bin.000001 71060, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.394  INFO 304873 aella::rpl::slave:1592   : Event 0xa7 at mysql-bin.000001 71174, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.394  INFO 304873 aella::rpl::slave:1592   : Event 0xa7 at mysql-bin.000001 71288, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.394  INFO 304873 aella::rpl::slave:1592   : Event 0xa7 at mysql-bin.000001 71402, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.394  INFO 304873 aella::rpl::slave:1592   : Event 0xa7 at mysql-bin.000001 71516, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.395  INFO 304873 aella::rpl::slave:1592   : Event 0xa7 at mysql-bin.000001 71630, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.395  INFO 304873 aella::rpl::slave:1592   : Event 0xa7 at mysql-bin.000001 71744, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.395  INFO 304873 aella::rpl::slave:1592   : Event 0xa7 at mysql-bin.000001 71858, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.395  INFO 304873 aella::rpl::slave:1592   : Event 0xa7 at mysql-bin.000001 71972, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.396  INFO 304873 aella::rpl::slave:1592   : Event 0xa7 at mysql-bin.000001 72072, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.396  INFO 304873 aella::rpl::slave:1592   : Event 0x10 at mysql-bin.000001 72103, db-time 2025-11-02 05:01:50, behind 0s, up
+11 02 13:01:50.398  INFO 304873 aella::rpl::slave:1674   : Semi-sync status on
+11 02 13:01:50.398  INFO 304873 aella::rpl::slave:1688   : Event 0x10 at mysql-bin.000001 72103, ack sent
+
+从mariadb读取测试通过
+
+插入事件编号变成：0xa7
+
+
+
+
+docker rm -f ma_slave_00001
+docker run -dit --name ma_slave_00001 -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mariadb:10.3.39
+docker exec -it ma_slave_00001 bash
+cat >> /etc/mysql/mariadb.conf.d/05-skipcache.cnf<<EOF
+log_bin=/var/lib/mysql/mysql-bin
+server_id=3534567890
+max_binlog_size=500M
+binlog_format='row'
+EOF
+exit
+docker restart ma_slave_00001
+docker exec -it ma_slave_00001 bash
+mysql -uroot -p123456
+
+
+STOP SLAVE;
+reset slave all;
+CHANGE MASTER TO
+MASTER_HOST='192.168.101.112',
+MASTER_USER='root',
+MASTER_PASSWORD='eIYjMVW0Q98Z',
+MASTER_PORT=9527,
+MASTER_LOG_FILE = 'mysql-bin.000001',
+MASTER_LOG_POS = 4;
+START SLAVE io_thread;
+
+
+STOP SLAVE;
+reset slave all;
+CHANGE MASTER TO
+MASTER_HOST='192.168.101.112',
+MASTER_USER='root',
+MASTER_PASSWORD='eIYjMVW0Q98Z',
+MASTER_PORT=9527,
+master_Connect_Retry=60,
+MASTER_LOG_FILE = 'mysql-bin.000001',
+MASTER_LOG_POS = 4;
+START SLAVE io_thread;
+
+5446690
+
+
+docker rm -f ma_slave_00002
+docker run -dit --name ma_slave_00002 -e MYSQL_ROOT_PASSWORD=123456 -e TZ='Asia/Shanghai' mariadb:10.3.0
+docker exec -it ma_slave_00002 bash
+cat >> /etc/mysql/mariadb.conf.d/05-skipcache.cnf<<EOF
+log_bin=/var/lib/mysql/mysql-bin
+server_id=3734567890
+max_binlog_size=500M
+EOF
+exit
+docker restart ma_slave_00002
+docker exec -it ma_slave_00002 bash
+mysql -uroot -p123456
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='192.168.101.114',
+MASTER_USER='root',
+MASTER_PASSWORD='Uqd157rQ^-IP',
+MASTER_PORT=9527,
+MASTER_LOG_FILE = 'mysql-bin.000001',
+MASTER_LOG_POS = 4;
+START SLAVE io_thread;
+
+
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4422,
+MASTER_LOG_FILE = 'mysql-bin.000001',
+MASTER_LOG_POS = 4;
+START SLAVE;
+
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_PORT=4411;
+START SLAVE;
+
+
+
+
+STOP SLAVE;
+reset slave;
+SET GLOBAL gtid_slave_pos='0-1234567890-0';
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=1111,
+MASTER_USE_GTID = slave_pos;
+START SLAVE;
+
+
+
+
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=44010,
+MASTER_LOG_FILE = 'mysql-bin.000001',
+MASTER_LOG_POS = 4;
+START SLAVE;
+
+mysql -uroot -p"tw84p/VI0e#P" -P9527 -h127.0.0.1 --ssl-verify-server-cert=OFF
+
+
+
+
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='192.168.101.114',
+MASTER_USER='root',
+MASTER_PASSWORD='tw84p/VI0e#P',
+MASTER_PORT=9527,
+MASTER_LOG_FILE = 'mysql-bin.000001',
+MASTER_LOG_POS = 4;
+START SLAVE io_thread;
+
+
+
+mysql -h127.0.0.1 -uroot -P9527 -p"0bJaXE3j.%|K" --ssl-verify-server-cert=OFF
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='gzdsg.aella.cn',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4408,
+MASTER_LOG_FILE = 'mysql-bin.000003',
+MASTER_LOG_POS = 4;
+START SLAVE;
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='172.17.0.5',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=3306,
+MASTER_LOG_FILE = 'mysql-bin.000011',
+MASTER_LOG_POS = 4;
+START SLAVE io_thread;
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='172.20.10.4',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=3310,
+MASTER_LOG_FILE = 'mysql-bin.000001',
+MASTER_LOG_POS = 4;
+START SLAVE io_thread;
+
+
+
+
+STOP SLAVE;
+reset slave all;
+CHANGE MASTER TO
+MASTER_HOST='172.17.0.2',
+MASTER_USER='root',
+MASTER_PASSWORD='9Vf-UJCpk%mQ',
+MASTER_PORT=9527,
+MASTER_LOG_FILE = 'mysql-bin.000001',
+MASTER_LOG_POS = 4;
+START SLAVE io_thread;
+
+
+mysql -h172.17.0.3 -uroot -p"OXkBr7yww1E2" -P9527

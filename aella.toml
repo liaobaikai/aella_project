@@ -1,0 +1,355 @@
+[aella]
+# Show All Variables: `show variables`
+#-----------------------------------------------------------------------------
+# Name          : port
+# Datatype      : Integer
+# Scope         : Global
+# Dynamic       : No
+# Description   : server port
+# Valid values  : 1000 to 65535
+# Default value : 9527
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+port = 9527
+
+#-----------------------------------------------------------------------------
+# Name          : version
+# Datatype      : String
+# Scope         : Global
+# Dynamic       : Yes
+# Description   : Aella Server toast version
+# Valid values  : MySQL 5.5.0 ~ 9.4.0 and MariaDB 10.0.1 ~ 12.0.2
+# Default value : None
+# Mandatory     : Yes
+#-----------------------------------------------------------------------------
+version = "10.0.0"
+
+#-----------------------------------------------------------------------------
+# Name          : version_comment
+# Datatype      : String
+# Scope         : Global
+# Dynamic       : Yes
+# Description   : Aella Server toast version comment
+# Default value : "Aella Server"
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# version_comment = "Aella Server"
+
+#-----------------------------------------------------------------------------
+# Name          : protocol_version
+# Datatype      : String
+# Scope         : Global
+# Dynamic       : No
+# Description   : MySQL or MariaDB binlog protocol version
+# Default value : 10
+# Mandatory     : Yes
+#-----------------------------------------------------------------------------
+# protocol_version = 10
+
+#-----------------------------------------------------------------------------
+# Name          : server_id
+# Datatype      : Integer
+# Scope         : Global
+# Dynamic       : Yes
+# Description   : Specify the number of server to be created
+# Valid values  : 2 to 4,294,967,295
+# Default value : 9527
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+server_id = 9527
+
+#-----------------------------------------------------------------------------
+# Name          : server_uuid
+# Datatype      : String
+# Scope         : Global
+# Dynamic       : No
+# Description   : Specify the uuid of server to be created
+# Valid values  : UUID
+# Default value : Auto
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# server_uuid = "ce73c6de-01f9-47ea-b7b8-70893beb73bc"
+
+#-----------------------------------------------------------------------------
+# Name          : binlog_checksum
+# Datatype      : String
+# Scope         : Global
+# Dynamic       : Yes
+# Description   : Write a checksum for each event in the binary log
+# Valid values  : "CRC32", "None"
+# Default value : "CRC32"
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# binlog_checksum = "CRC32"
+
+#-----------------------------------------------------------------------------
+# Name          : max_allowed_packet
+# Datatype      : Integer
+# Scope         : Global, Session
+# Dynamic       : Yes
+# Description   : Limits of network packet size
+# Default value : 67108864
+# Minimum Value : 1024
+# Maximum Value : 1073741824
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# max_allowed_packet = 67108864
+
+#-----------------------------------------------------------------------------
+# Name          : rpl_semi_sync_master_enabled
+# Datatype      : Boolean
+# Scope         : Global
+# Dynamic       : Yes
+# Description   : Set up semisynchronous replication, Deprecated synonym for rpl_semi_sync_source_enabled.
+# Valid values  : 0, 1
+# Default value : 0
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# rpl_semi_sync_master_enabled = 1
+
+#-----------------------------------------------------------------------------
+# Name          : rpl_semi_sync_source_enabled
+# Datatype      : Boolean
+# Scope         : Global
+# Dynamic       : Yes
+# Description   : Set up semisynchronous replication
+# Valid values  : 0, 1
+# Default value : 0
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+rpl_semi_sync_source_enabled = 1
+
+#-----------------------------------------------------------------------------
+# Name          : default_authentication_plugin
+# Datatype      : String
+# Scope         : Global
+# Dynamic       : No
+# Description   : Authentication plugins, Automatic fallback when the client is unsupported, 
+#                 Fallback order: caching_sha2_password -> sha2_password -> mysql_native_password
+# Valid values  : "caching_sha2_password", "sha2_password", "mysql_native_password"
+# Default value : "caching_sha2_password"
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+default_authentication_plugin = "caching_sha2_password"
+
+#-----------------------------------------------------------------------------
+# Name          : basedir
+# Datatype      : File name
+# Scope         : Global
+# Dynamic       : No
+# Description   : The path to the Aella Server installation base directory.
+# Default value : None
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+basedir = "./"
+
+#-----------------------------------------------------------------------------
+# Name          : datadir
+# Datatype      : String
+# Scope         : Global
+# Dynamic       : No
+# Description   : The path to the Aella server data directory
+# Default value : ${basedir}/data
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# datadir = "${basedir}/data"
+
+#-----------------------------------------------------------------------------
+# Name          : log_bin
+# Datatype      : Boolean
+# Scope         : Global
+# Dynamic       : No
+# Description   : Enables binary log
+# Valid values  : 0, 1
+# Default value : 1
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# log_bin = 1
+
+#-----------------------------------------------------------------------------
+# Name          : log_bin_basename
+# Datatype      : File name
+# Scope         : Global
+# Dynamic       : No
+# Description   : Basedir of written binary log files
+# Default value : "${datadir}/mysql-bin"
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+log_bin_basename = "${datadir}/mysql-bin"
+
+#-----------------------------------------------------------------------------
+# Name          : log_bin_index
+# Datatype      : File name
+# Scope         : Global
+# Dynamic       : No
+# Description   : Index file of written binary log files
+# Default value : "${datadir}/mysql-bin/mysql-bin.index"
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# log_bin_index = "${datadir}/mysql-bin/mysql-bin.index"
+
+#-----------------------------------------------------------------------------
+# Name          : binlog_expire_logs_auto_purge
+# Datatype      : Boolean
+# Scope         : Global
+# Dynamic       : Yes
+# Description   : Enables or disables automatic purging of binary log files
+# Valid values  : 0, 1
+# Default value : 1
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# binlog_expire_logs_auto_purge = 1
+
+#-----------------------------------------------------------------------------
+# Name          : binlog_expire_logs_seconds
+# Datatype      : Integer
+# Scope         : Global
+# Dynamic       : Yes
+# Description   : Sets the binary log expiration period in seconds. 
+#                 After their expiration period ends, binary log files can be automatically removed. 
+#                 Possible removals happen at startup and when the binary log is flushed
+#                 The default binary log expiration period is 2592000 seconds, which equals 30 days (30*24*60*60 seconds).
+# Default value : 2592000
+# Minimum Value : 0
+# Maximum Value : 4294967295
+# Unit          : seconds
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+binlog_expire_logs_seconds = 2592000
+
+#-----------------------------------------------------------------------------
+# Name          : log_recovery
+# Datatype      : Integer
+# Scope         : Global
+# Dynamic       : Yes
+# Description   : Enables automatic relay log recovery immediately following server startup or write event failed
+#                 The recovery process creates a new relay log file (the same of binary log file)
+# Valid values  : 0, 1
+# Default value : 0
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# log_recovery = 0
+
+#-----------------------------------------------------------------------------
+# Name          : gtid_mode
+# Datatype      : String
+# Scope         : Global
+# Dynamic       : No
+# Description   : Controls whether GTID based logging is enabled and what type of transactions the logs can contain
+#                 Aella Server as master only.
+# Valid values  : "OFF", "ON"
+# Default value : "OFF"
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+gtid_mode = "ON"
+
+#-----------------------------------------------------------------------------
+# Name          : skip_ssl
+# Datatype      : Boolean
+# Scope         : Global
+# Dynamic       : No
+# Description   : No SSL with connect to Aella Server.
+# Valid values  : 0, 1
+# Default value : 0
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+skip_ssl = 1
+
+#-----------------------------------------------------------------------------
+# Name          : ssl_ca
+# Datatype      : File name
+# Scope         : Global
+# Dynamic       : Yes
+# Description   : The path name of the Certificate Authority (CA) certificate file in PEM format. 
+#                 The file contains a list of trusted SSL Certificate Authorities.
+# Default value : None
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+ssl_ca = "${basedir}/ssl/ca.pem"
+
+#-----------------------------------------------------------------------------
+# Name          : ssl_cert
+# Datatype      : File name
+# Scope         : Global
+# Dynamic       : Yes
+# Description   : The path name of the server SSL public key certificate file in PEM format.
+# Default value : None
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+ssl_cert = "${basedir}/ssl/server-cert.pem"
+
+#-----------------------------------------------------------------------------
+# Name          : ssl_key
+# Datatype      : File name
+# Scope         : Global
+# Dynamic       : Yes
+# Description   : The path name of the server SSL private key file in PEM format.
+#                 For better security, use a certificate with an RSA key size of at least 2048 bits.
+# Default value : None
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+ssl_key = "${basedir}/ssl/server-key.pem"
+
+#-----------------------------------------------------------------------------
+# Name          : rpl_semi_sync_slave_enabled
+# Datatype      : Boolean
+# Scope         : Global
+# Dynamic       : Yes
+# Description   : Whether semisynchronous replication is enabled on the replica server. Deprecated synonym for rpl_semi_sync_replica_enabled.
+# Valid values  : 0, 1
+# Default value : 0
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# rpl_semi_sync_slave_enabled = 1
+
+#-----------------------------------------------------------------------------
+# Name          : rpl_semi_sync_replica_enabled
+# Datatype      : Boolean
+# Scope         : Global
+# Dynamic       : Yes
+# Description   : Whether semisynchronous replication is enabled on the replica server. 
+# Valid values  : 0, 1
+# Default value : 0
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+rpl_semi_sync_replica_enabled = 1
+
+#-----------------------------------------------------------------------------
+# Name          : replica_verify_checksum
+# Datatype      : Boolean
+# Scope         : Global
+# Dynamic       : Yes
+# Description   : Verify events checksum is enabled on the replica server. 
+# Valid values  : 0, 1
+# Default value : 1
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+replica_verify_checksum = 1
+
+#-----------------------------------------------------------------------------
+# Name          : slient
+# Datatype      : Boolean
+# Scope         : Global
+# Dynamic       : Yes
+# Description   : Slient when replication as slave or replication as master server.
+#                 Set 1 disabled output info level logs.
+# Valid values  : 0, 1
+# Default value : 0
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+# slient = 1
+
+#-----------------------------------------------------------------------------
+# Name          : wait_timeout
+# Datatype      : Integer
+# Scope         : Global, Session
+# Dynamic       : Yes
+# Description   : The number of seconds the server waits for activity on a noninteractive connection before closing it.
+#                 Set 1 disabled output info level logs.
+# Default value : 28800
+# Minimum Value : 1
+# Maximum Value : 2147483
+# Unit          : seconds
+# Mandatory     : No
+#-----------------------------------------------------------------------------
+wait_timeout = 28800

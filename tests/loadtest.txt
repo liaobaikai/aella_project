@@ -1,0 +1,301 @@
+
+Base Os info
+----------------------------------------
+2.4 GHz 四核Intel Core i5
+16 GB 2133 MHz LPDDR3
+MacOs 15.7.2
+----------------------------------------
+
+mariadb: 10.3.39
+innodb_buffer_pool_size: 268435456 (256MB)-Docker
+
+=================================================================================================================
+1.  10 tables with  4 columns: Binary log size: 418M, Estimated speed: 36572 KB/s
+
+sysbench /sysbench-1.0.20/tests/include/oltp_legacy/oltp.lua \
+    --mysql-host=172.17.0.4 --mysql-port=3306 --mysql-user=root --mysql-password=123456 \
+    --oltp-tables-count=10 --oltp-tables-size=1000000 --threads=10 --time=300 --report-interval=10 cleanup
+
+
+sysbench /sysbench-1.0.20/tests/include/oltp_legacy/oltp.lua \
+    --mysql-host=172.17.0.4 --mysql-port=3306 --mysql-user=root --mysql-password=123456 \
+    --oltp-tables-count=10 --oltp-tables-size=1000000 --threads=10 --time=300 --report-interval=10 prepare
+
+sysbench /sysbench-1.0.20/tests/include/oltp_legacy/oltp.lua \
+    --mysql-host=172.17.0.4 --mysql-port=3306 --mysql-user=root --mysql-password=123456 \
+    --oltp-tables-count=10 --oltp-tables-size=1000000 --threads=10 --time=3600 --report-interval=10 run
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4422,
+MASTER_LOG_FILE = 'mysql-bin.000001',
+MASTER_LOG_POS = 4;
+START SLAVE;
+
+
+=================================================================================================================
+1.  10 tables with  5 columns: Binary log size: 1284M, Estimated speed: 32001 KB/s
+
+sysbench /sysbench-1.0.20/tests/include/oltp_legacy_5cols/oltp.lua \
+    --mysql-host=172.17.0.2 --mysql-port=3306 --mysql-user=root --mysql-password=123456 \
+    --oltp-tables-count=10 --oltp-tables-size=1000000 --threads=10 --time=300 --report-interval=10 cleanup
+
+
+sysbench /sysbench-1.0.20/tests/include/oltp_legacy_5cols/oltp.lua \
+    --mysql-host=172.17.0.2 --mysql-port=3306 --mysql-user=root --mysql-password=123456 \
+    --oltp-tables-count=10 --oltp-tables-size=1000000 --threads=10 --time=300 --report-interval=10 prepare
+
+sysbench /sysbench-1.0.20/tests/include/oltp_legacy_5cols/oltp.lua \
+    --mysql-host=172.17.0.2 --mysql-port=3306 --mysql-user=root --mysql-password=123456 \
+    --oltp-tables-count=10 --oltp-tables-size=1000000 --threads=10 --time=3600 --report-interval=10 run
+
+
+
+STOP SLAVE;
+reset slave;
+CHANGE MASTER TO
+MASTER_HOST='127.0.0.1',
+MASTER_USER='root',
+MASTER_PASSWORD='123456',
+MASTER_PORT=4411,
+MASTER_LOG_FILE = 'mysql-bin.000001',
+MASTER_LOG_POS = 4;
+START SLAVE;
+
+
+=================================================================================================================
+
+2:  10 tables with 10 columns: Binary log size: 626MB, Estimated speed: 46546 ~ 63926 KB/s
+
+
+/sysbench-1.0.20/tests/include/oltp_legacy_10cols/common.lua
+---
+c2 CHAR(120) DEFAULT '' NOT NULL,
+c3 CHAR(120) DEFAULT '' NOT NULL,
+c4 CHAR(120) DEFAULT '' NOT NULL,
+c5 CHAR(120) DEFAULT '' NOT NULL,
+c6 CHAR(120) DEFAULT '' NOT NULL,
+c7 timestamp,
+---
+/sysbench-1.0.20/tests/include/oltp_legacy_10cols/oltp.lua
+---
+rs = db_query("UPDATE " .. table_name .. " SET k=k+1, c7=now() WHERE id=" .. sb_rand(1, oltp_table_size))
+query = "UPDATE " .. table_name .. " SET c='" .. c_val .. "', c7=now() WHERE id=" .. sb_rand(1, oltp_table_size)
+rs = db_query("INSERT INTO " .. table_name ..  " (id, k, c, pad, c2, c3, c4, c5, c6, c7) VALUES " .. string.format("(%d, %d, '%s', '%s', '%s', '%s', '%s', '%s', '%s', now())",i, sb_rand(1, oltp_table_size) , c_val, pad_val, c_val, c_val, c_val, c_val, c_val))
+---
+
+
+sysbench /sysbench-1.0.20/tests/include/oltp_legacy_10cols/oltp.lua \
+    --mysql-host=172.17.0.5 --mysql-port=3306 --mysql-user=root --mysql-password=123456 \
+    --oltp-tables-count=10 --oltp-tables-size=1000000 --threads=10 --time=300 --report-interval=10 cleanup
+
+
+sysbench /sysbench-1.0.20/tests/include/oltp_legacy_10cols/oltp.lua \
+    --mysql-host=172.17.0.5 --mysql-port=3306 --mysql-user=root --mysql-password=123456 \
+    --oltp-tables-count=10 --oltp-tables-size=1000000 --threads=10 --time=300 --report-interval=10 prepare
+
+sysbench /sysbench-1.0.20/tests/include/oltp_legacy_10cols/oltp.lua \
+    --mysql-host=172.17.0.5 --mysql-port=3306 --mysql-user=root --mysql-password=123456 \
+    --oltp-tables-count=10 --oltp-tables-size=1000000 --threads=10 --time=1800 --report-interval=10 run
+
+
+
+=================================================================================================================
+
+3:  10 tables with 30 columns: Binary log size: 1299MB, Estimated speed: 85335 KB/s
+
+
+/sysbench-1.0.20/tests/include/oltp_legacy_30cols/common.lua
+---
+c2 CHAR(120) DEFAULT '' NOT NULL,
+c3 CHAR(120) DEFAULT '' NOT NULL,
+c4 CHAR(120) DEFAULT '' NOT NULL,
+c5 CHAR(120) DEFAULT '' NOT NULL,
+c6 CHAR(120) DEFAULT '' NOT NULL,
+c7 timestamp,
+d1 CHAR(120) DEFAULT '' NOT NULL,
+d2 CHAR(120) DEFAULT '' NOT NULL,
+d3 CHAR(120) DEFAULT '' NOT NULL,
+d4 CHAR(120) DEFAULT '' NOT NULL,
+d5 CHAR(120) DEFAULT '' NOT NULL,
+d6 CHAR(120) DEFAULT '' NOT NULL,
+d7 CHAR(120) DEFAULT '' NOT NULL,
+d8 CHAR(120) DEFAULT '' NOT NULL,
+d9 CHAR(120) DEFAULT '' NOT NULL,
+da timestamp,
+e1 CHAR(120) DEFAULT '' NOT NULL,
+e2 CHAR(120) DEFAULT '' NOT NULL,
+e3 CHAR(120) DEFAULT '' NOT NULL,
+e4 CHAR(120) DEFAULT '' NOT NULL,
+e5 CHAR(120) DEFAULT '' NOT NULL,
+e6 CHAR(120) DEFAULT '' NOT NULL,
+e7 CHAR(120) DEFAULT '' NOT NULL,
+e8 CHAR(120) DEFAULT '' NOT NULL,
+e9 CHAR(120) DEFAULT '' NOT NULL,
+ea timestamp,
+---
+/sysbench-1.0.20/tests/include/oltp_legacy_30cols/oltp.lua
+---
+rs = db_query("UPDATE " .. table_name .. " SET k=k+1, c7=now() WHERE id=" .. sb_rand(1, oltp_table_size))
+query = "UPDATE " .. table_name .. " SET c='" .. c_val .. "', c7=now() WHERE id=" .. sb_rand(1, oltp_table_size)
+rs = db_query("INSERT INTO " .. table_name ..  " (id, k, c, pad, c2, c3, c4, c5, c6, c7, d1,d2,d3,d4,d5,d6,d7,d8,d9,da, e1,e2,e3,e4,e5,e6,e7,e8,e9,ea) VALUES " .. string.format("(%d, %d, '%s', '%s', '%s', '%s', '%s', '%s', '%s', now(), '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', now(),'%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', now())",i, sb_rand(1, oltp_table_size) , c_val, pad_val, c_val, c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val))
+---
+
+
+sysbench /sysbench-1.0.20/tests/include/oltp_legacy_30cols/oltp.lua \
+    --mysql-host=172.17.0.5 --mysql-port=3306 --mysql-user=root --mysql-password=123456 \
+    --oltp-tables-count=10 --oltp-tables-size=1000000 --threads=10 --time=300 --report-interval=10 cleanup
+
+
+sysbench /sysbench-1.0.20/tests/include/oltp_legacy_30cols/oltp.lua \
+    --mysql-host=172.17.0.5 --mysql-port=3306 --mysql-user=root --mysql-password=123456 \
+    --oltp-tables-count=10 --oltp-tables-size=1000000 --threads=10 --time=300 --report-interval=10 prepare
+
+sysbench /sysbench-1.0.20/tests/include/oltp_legacy_30cols/oltp.lua \
+    --mysql-host=172.17.0.5 --mysql-port=3306 --mysql-user=root --mysql-password=123456 \
+    --oltp-tables-count=10 --oltp-tables-size=1000000 --threads=10 --time=1800 --report-interval=10 run
+
+
+=================================================================================================================
+
+
+
+=================================================================================================================
+
+4:  10 tables with 100 columns: Binary log size: 1035MB, Estimated speed: 256003 KB/s
+
+
+/sysbench-1.0.20/tests/include/oltp_legacy_100cols/common.lua
+---
+c2 CHAR(120) DEFAULT '' NOT NULL,
+c3 CHAR(120) DEFAULT '' NOT NULL,
+c4 CHAR(120) DEFAULT '' NOT NULL,
+c5 CHAR(120) DEFAULT '' NOT NULL,
+c6 CHAR(120) DEFAULT '' NOT NULL,
+c7 timestamp,
+d1 CHAR(120) DEFAULT '' NOT NULL,
+d2 CHAR(120) DEFAULT '' NOT NULL,
+d3 CHAR(120) DEFAULT '' NOT NULL,
+d4 CHAR(120) DEFAULT '' NOT NULL,
+d5 CHAR(120) DEFAULT '' NOT NULL,
+d6 CHAR(120) DEFAULT '' NOT NULL,
+d7 CHAR(120) DEFAULT '' NOT NULL,
+d8 CHAR(120) DEFAULT '' NOT NULL,
+d9 CHAR(120) DEFAULT '' NOT NULL,
+da timestamp,
+e1 CHAR(120) DEFAULT '' NOT NULL,
+e2 CHAR(120) DEFAULT '' NOT NULL,
+e3 CHAR(120) DEFAULT '' NOT NULL,
+e4 CHAR(120) DEFAULT '' NOT NULL,
+e5 CHAR(120) DEFAULT '' NOT NULL,
+e6 CHAR(120) DEFAULT '' NOT NULL,
+e7 CHAR(120) DEFAULT '' NOT NULL,
+e8 CHAR(120) DEFAULT '' NOT NULL,
+e9 CHAR(120) DEFAULT '' NOT NULL,
+ea timestamp,
+f1 CHAR(120) DEFAULT '' NOT NULL,
+f2 CHAR(120) DEFAULT '' NOT NULL,
+f3 CHAR(120) DEFAULT '' NOT NULL,
+f4 CHAR(120) DEFAULT '' NOT NULL,
+f5 CHAR(120) DEFAULT '' NOT NULL,
+f6 CHAR(120) DEFAULT '' NOT NULL,
+f7 CHAR(120) DEFAULT '' NOT NULL,
+f8 CHAR(120) DEFAULT '' NOT NULL,
+f9 CHAR(120) DEFAULT '' NOT NULL,
+fa timestamp,
+g1 CHAR(120) DEFAULT '' NOT NULL,
+g2 CHAR(120) DEFAULT '' NOT NULL,
+g3 CHAR(120) DEFAULT '' NOT NULL,
+g4 CHAR(120) DEFAULT '' NOT NULL,
+g5 CHAR(120) DEFAULT '' NOT NULL,
+g6 CHAR(120) DEFAULT '' NOT NULL,
+g7 CHAR(120) DEFAULT '' NOT NULL,
+g8 CHAR(120) DEFAULT '' NOT NULL,
+g9 CHAR(120) DEFAULT '' NOT NULL,
+ga timestamp,
+h1 CHAR(120) DEFAULT '' NOT NULL,
+h2 CHAR(120) DEFAULT '' NOT NULL,
+h3 CHAR(120) DEFAULT '' NOT NULL,
+h4 CHAR(120) DEFAULT '' NOT NULL,
+h5 CHAR(120) DEFAULT '' NOT NULL,
+h6 CHAR(120) DEFAULT '' NOT NULL,
+h7 CHAR(120) DEFAULT '' NOT NULL,
+h8 CHAR(120) DEFAULT '' NOT NULL,
+h9 CHAR(120) DEFAULT '' NOT NULL,
+ha timestamp,
+j1 CHAR(120) DEFAULT '' NOT NULL,
+j2 CHAR(120) DEFAULT '' NOT NULL,
+j3 CHAR(120) DEFAULT '' NOT NULL,
+j4 CHAR(120) DEFAULT '' NOT NULL,
+j5 CHAR(120) DEFAULT '' NOT NULL,
+j6 CHAR(120) DEFAULT '' NOT NULL,
+j7 CHAR(120) DEFAULT '' NOT NULL,
+j8 CHAR(120) DEFAULT '' NOT NULL,
+j9 CHAR(120) DEFAULT '' NOT NULL,
+ja timestamp,
+k1 CHAR(120) DEFAULT '' NOT NULL,
+k2 CHAR(120) DEFAULT '' NOT NULL,
+k3 CHAR(120) DEFAULT '' NOT NULL,
+k4 CHAR(120) DEFAULT '' NOT NULL,
+k5 CHAR(120) DEFAULT '' NOT NULL,
+k6 CHAR(120) DEFAULT '' NOT NULL,
+k7 CHAR(120) DEFAULT '' NOT NULL,
+k8 CHAR(120) DEFAULT '' NOT NULL,
+k9 CHAR(120) DEFAULT '' NOT NULL,
+ka timestamp,
+l1 CHAR(120) DEFAULT '' NOT NULL,
+l2 CHAR(120) DEFAULT '' NOT NULL,
+l3 CHAR(120) DEFAULT '' NOT NULL,
+l4 CHAR(120) DEFAULT '' NOT NULL,
+l5 CHAR(120) DEFAULT '' NOT NULL,
+l6 CHAR(120) DEFAULT '' NOT NULL,
+l7 CHAR(120) DEFAULT '' NOT NULL,
+l8 CHAR(120) DEFAULT '' NOT NULL,
+l9 CHAR(120) DEFAULT '' NOT NULL,
+la timestamp,
+m1 CHAR(120) DEFAULT '' NOT NULL,
+m2 CHAR(120) DEFAULT '' NOT NULL,
+m3 CHAR(120) DEFAULT '' NOT NULL,
+m4 CHAR(120) DEFAULT '' NOT NULL,
+m5 CHAR(120) DEFAULT '' NOT NULL,
+m6 CHAR(120) DEFAULT '' NOT NULL,
+m7 CHAR(120) DEFAULT '' NOT NULL,
+m8 CHAR(120) DEFAULT '' NOT NULL,
+m9 CHAR(120) DEFAULT '' NOT NULL,
+ma timestamp,
+---
+/sysbench-1.0.20/tests/include/oltp_legacy_100cols/oltp.lua
+---
+rs = db_query("UPDATE " .. table_name .. " SET k=k+1, c7=now() WHERE id=" .. sb_rand(1, oltp_table_size))
+query = "UPDATE " .. table_name .. " SET c='" .. c_val .. "', c7=now() WHERE id=" .. sb_rand(1, oltp_table_size)
+rs = db_query("INSERT INTO " .. table_name ..  " (id, k, c, pad, c2, c3, c4, c5, c6, c7, d1,d2,d3,d4,d5,d6,d7,d8,d9,da, e1,e2,e3,e4,e5,e6,e7,e8,e9,ea,f1,f2,f3,f4,f5,f6,f7,f8,f9,fa,g1,g2,g3,g4,g5,g6,g7,g8,g9,ga,h1,h2,h3,h4,h5,h6,h7,h8,h9,ha,j1,j2,j3,j4,j5,j6,j7,j8,j9,ja,k1,k2,k3,k4,k5,k6,k7,k8,k9,ka,l1,l2,l3,l4,l5,l6,l7,l8,l9,la,m1,m2,m3,m4,m5,m6,m7,m8,m9,ma) VALUES " .. string.format("(%d, %d, '%s', '%s', '%s', '%s', '%s', '%s', '%s', now(), '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', now(),'%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', now(),'%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', now(),'%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', now(),'%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', now(),'%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', now(),'%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', now(),'%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', now(),'%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', now())",i, sb_rand(1, oltp_table_size) , c_val, pad_val, c_val, c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val, c_val,c_val, c_val, c_val, c_val))
+---
+
+
+sysbench /sysbench-1.0.20/tests/include/oltp_legacy_100cols/oltp.lua \
+    --mysql-host=172.17.0.4 --mysql-port=3306 --mysql-user=root --mysql-password=123456 \
+    --oltp-tables-count=10 --oltp-tables-size=1000000 --threads=10 --time=300 --report-interval=10 cleanup
+
+
+sysbench /sysbench-1.0.20/tests/include/oltp_legacy_100cols/oltp.lua \
+    --mysql-host=172.17.0.4 --mysql-port=3306 --mysql-user=root --mysql-password=123456 \
+    --oltp-tables-count=10 --oltp-tables-size=1000000 --threads=10 --time=300 --report-interval=10 prepare
+
+sysbench /sysbench-1.0.20/tests/include/oltp_legacy_100cols/oltp.lua \
+    --mysql-host=172.17.0.4 --mysql-port=3306 --mysql-user=root --mysql-password=123456 \
+    --oltp-tables-count=10 --oltp-tables-size=1000000 --threads=10 --time=600 --report-interval=10 run
+
+
+=================================================================================================================
+
+
+
+
+
+
+

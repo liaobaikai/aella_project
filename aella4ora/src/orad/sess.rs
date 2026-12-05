@@ -49,6 +49,7 @@ pub struct UserEnv {
     pub current_user: Option<String>,
     pub current_userid: Option<String>,
     pub isdba: Option<String>,
+    pub isoper: Option<String>,
     pub proxy_user: Option<String>,
     pub proxy_userid: Option<String>,
     pub authentication_type: Option<String>,
@@ -148,6 +149,14 @@ impl Session {
         user_env.cdb_name = Some("AELLACDB".to_string());
         user_env.con_name = Some("CDB$ROOT".to_string());
         user_env.is_application_root = Some("NO".to_string());
+        user_env.isdba = Some(if auth_mode.contains(AuthMode::LOGON_SYSDBA) { "TRUE".to_string() } else { "FALSE".to_string() }) ;
+        user_env.isoper = Some(if auth_mode.contains(AuthMode::LOGON_SYSOPER) { "TRUE".to_string() } else { "FALSE".to_string() }) ;
+        user_env.lang = env::var("LANG").ok();
+        user_env.os_user = env::var("USER").ok();
+        user_env.session_user = Some(user.clone());
+        user_env.sessionid = Some(session_id.to_string());
+        user_env.current_user = Some(user.clone());
+        user_env.authenticated_identity = Some(user.clone());
 
         Self {
             session_id,

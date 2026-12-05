@@ -21,7 +21,7 @@
                     "kind": "bin"
                 }
             },
-            "args": ["start"],
+            "args": ["launch"],
             "env": {
                 "AELLA_HOSTNAME": "LBKdeMacBook-Pro.local",
                 "AELLA_SYS_PASSWORD": "123456",

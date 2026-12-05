@@ -725,7 +725,7 @@ start(){
         fi
         printf "\r%s.000  INFO %s Aella Server starting %s" "$(date '+%m %d %H:%M:%S')" "`basename $SCRIPT_NAME`" $(echo "- \\ | /" | awk -v n=$start_flag '{print $(n%4+1)}')
         [ $start_flag -gt 1 ] && return
-        nohup $BIN start >"$NOHUP_OUTFILE" 2>&1 &
+        nohup $BIN launch >"$NOHUP_OUTFILE" 2>&1 &
 }
 
 

@@ -1,6 +1,10 @@
+
 use oracle_common::{
     flags::ExecOptions,
-    packets::{PacketContext, data::function::ExecuteMessage},
+    packets::{
+        PacketContext,
+        data::{function::ExecuteMessage},
+    },
 };
 use sqlparser::{dialect::OracleDialect, parser::Parser};
 use tokio::io::AsyncWrite;
@@ -10,21 +14,27 @@ pub mod create;
 pub mod funclist;
 pub mod select;
 pub mod sys;
+pub mod system;
 
 use crate::{
-    debug, err, error::Result, orad::{
-        conn::Connection, handle::{
-            ConnectionPhase, execute::{
+    debug, err,
+    error::Result,
+    orad::{
+        conn::Connection,
+        handle::{
+            ConnectionPhase,
+            execute::{
                 alter::{AlterDatabaseHandler, AlterUserHandler},
                 create::CreateUserHandler,
                 select::CoordinateSelectHandler,
-            }, response_error,
+            },
+            response_error,
         },
     },
 };
 
 pub fn to_uppercase(s: Option<&str>) -> Option<String> {
-    s.map(|s|s.to_uppercase())
+    s.map(|s| s.to_uppercase())
 }
 
 #[derive(Debug, Default)]

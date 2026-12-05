@@ -54,6 +54,7 @@ impl GetSesskeyHandler {
 
         // Response sesskey
         let mut session = Session::new(sid, user, mode, ctx.version());
+        session.user_env.terminal = Some(auth_message.auth_terminal());
         let mut sess_key = session.encrypt_session_key(&conn.client.service_name).await?;
         sess_key.truncate(96);
         debug!(sid, "session: {:?}", session);
@@ -151,7 +152,7 @@ impl AuthenticationHandler {
         // auth_mode=0
         if !self.from_auth_phase_one {
             // /NOLOG
-            info!(sid, "Connected as {}", auth_message.user());
+            info!(sid, "Connected as {} {:?}", auth_message.user(), auth_message.auth_mode());
             info!(sid, "Connected to {}", BANNER);
             info!(
                 sid,

@@ -55,7 +55,8 @@ uuid = { workspace = true, features = ["v4"]}
 sysinfo = { workspace = true }
 saturating = "0.1.0"
 # ogrcc = {path = "../ogrcc", features = ["openEuler"]}
-oracle_common = { git = "ssh://git@github.com/liaobaikai/oracle_common.git"}  # private 
+# cargo update -p oracle_common
+oracle_common = { git = "ssh://git@github.com/liaobaikai/oracle_common.git" }  # private 
 inflate = "0.4.5"
 ipnetwork = "0.21.1"
 chrono-tz = "0.10.4"

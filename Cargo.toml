@@ -1,11 +1,11 @@
 [workspace]
 members = ["aella4ora"]
 # members = ["aella"]
-resolver = "2"
+resolver = "3"
 
 
 [workspace.package]
-version = "1.3.2"
+version = "1.3.3"
 edition = "2024"
 description = "Aella Server"
 

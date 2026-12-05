@@ -46,7 +46,7 @@ cp shutdown_force.sh $release_dir/bin
 # cp shutdown.sh $release_dir/bin
 cp aella4ora.toml $release_dir/conf/aella.toml
 cp release_log4rs4ora.toml $release_dir/conf/log4rs.toml
-cp oracle_common/README.md $release_dir/
+cp aella4ora/README.md $release_dir/
 cp LICENSE $release_dir/
 chmod u+x $release_dir/bin/*
 mkdir -p $release_dir/dbs

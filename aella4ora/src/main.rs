@@ -12,6 +12,7 @@ mod guard;
 mod orad;
 mod ps;
 mod slog;
+mod dbms;
 // mod scn;
 // mod query;
 
@@ -51,7 +52,7 @@ pub struct AellaCommand {
 #[derive(Subcommand, Clone, Debug)]
 enum AellaSubCommand {
     /// Starts the Aella Server.
-    Start {
+    Launch {
         /// Aella server variables from the given file
         #[arg(
             short = 'c',
@@ -229,7 +230,7 @@ async fn main() -> Result<()> {
     // aella
     let ac = AellaCommand::parse();
     match ac.command {
-        AellaSubCommand::Start {
+        AellaSubCommand::Launch {
             config_file,
             log4rs_file,
             pid_file,
@@ -292,17 +293,17 @@ async fn main() -> Result<()> {
                         "ALA-00006: The log4rs file {} is not exists",
                         path::absolute(&log4rs_file)?.display()
                     );
-                    exit(ABNORMAL_EXIT_CODE);
+                    exit(1);
                 }
             } else {
                 println!("ALA-00005: The log4rs file is not set");
-                exit(ABNORMAL_EXIT_CODE);
+                exit(1);
             }
             // log::info!("basedir: {:?}", env::var("basedir"));
 
             if pid_file.is_none() {
                 log::error!("ALA-00004: Pid file is not set");
-                exit(ABNORMAL_EXIT_CODE);
+                exit(1);
             }
 
             let port;
@@ -317,11 +318,11 @@ async fn main() -> Result<()> {
                         "ALA-00003: The config file {} is not exists",
                         path::absolute(&config_file)?.display()
                     );
-                    exit(ABNORMAL_EXIT_CODE);
+                    exit(1);
                 }
             } else {
                 log::error!("ALA-00002: The config file is not set");
-                exit(ABNORMAL_EXIT_CODE);
+                exit(1);
             }
 
             let pid = pid_file.unwrap_or(Path::new(DEFAULT_PID_FILE).to_path_buf());
@@ -333,16 +334,22 @@ async fn main() -> Result<()> {
                     "ALA-00001: {} is already running. [pid {}, exit code {}]\nBye.",
                     env!("CARGO_PKG_DESCRIPTION"),
                     pid.trim_end_matches("\n"),
-                    ABNORMAL_EXIT_CODE
+                    1
                 );
-                exit(ABNORMAL_EXIT_CODE);
+                exit(1);
             }
 
-            if let Err(e) = orad::init_server(port).await {
-                log::error!("{} startup failed, {e}", env!("CARGO_PKG_DESCRIPTION"));
+            match orad::init_server(port).await {
+                Ok(()) => {
+                    pid_lock.unlock()?;
+                    exit(0);
+                }
+                Err(e) => {
+                    log::error!("{} startup failed, {e}", env!("CARGO_PKG_DESCRIPTION"));
+                    pid_lock.unlock()?;
+                    exit(1);
+                }
             }
-
-            pid_lock.unlock()?;
         }
         // AellaSubCommand::Init { .. } => {}
         AellaSubCommand::Version => {
@@ -384,18 +391,18 @@ async fn main() -> Result<()> {
                     init_global_sysvars(config_file)?;
                 } else {
                     eprintln!("The config file {} is not exists", path::absolute(config_file)?.display());
-                    exit(ABNORMAL_EXIT_CODE);
+                    exit(1);
                 }
             } else {
                 eprintln!("The config file is not set");
-                exit(ABNORMAL_EXIT_CODE);
+                exit(1);
             }
 
             let pid_file = match pid_file {
                 Some(pid_file) => pid_file,
                 None => {
                     eprintln!("Pid file is not set");
-                    exit(ABNORMAL_EXIT_CODE);
+                    exit(1);
                 }
             };
 

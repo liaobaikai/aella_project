@@ -722,7 +722,7 @@ PID=`cat "$AELLA_PID_FILE" 2>/dev/null`
 case $code in
         0 | 2) 
                 case $code in
-                0|2) kill -9 $PID ; printf "Shutdown OK" ;;
+                0|2) kill -9 $PID ; printf "shutdown." ;;
                 esac
         ;;
         127)  printf "Not-Running" ;;

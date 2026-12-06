@@ -1,0 +1,76 @@
+["V$PARAMETER"]
+comment = "参数表"
+object_id = 1
+
+[["V$PARAMETER".cols]]
+column_id = 0
+column_name = "NUM"
+# OracleType
+data_type = 2
+precision = 38
+scale = 0
+charset = 0
+charset_form = 0
+max_len = 0
+constraints = 1
+
+[["V$PARAMETER".cols]]
+column_id = 1
+column_name = "NAME"
+# OracleType
+data_type = 1
+precision = 0
+scale = 0
+charset = 1
+charset_form = 1
+max_len = 80
+constraints = 1
+
+[["V$PARAMETER".cols]]
+column_id = 2
+column_name = "TYPE"
+# OracleType
+data_type = 2
+precision = 38
+scale = 0
+charset = 0
+charset_form = 0
+max_len = 0
+constraints = 1
+
+[["V$PARAMETER".cols]]
+column_id = 3
+column_name = "VALUE"
+# OracleType
+data_type = 1
+precision = 0
+scale = 0
+charset = 1
+charset_form = 1
+max_len = 4000
+constraints = 0
+
+
+[["V$PARAMETER".cols]]
+column_id = 4
+column_name = "DISPLAY_VALUE"
+# OracleType
+data_type = 1
+precision = 0
+scale = 0
+charset = 1
+charset_form = 1
+max_len = 4000
+constraints = 0
+
+[["V$PARAMETER".cols]]
+column_id = 5
+column_name = "ISDEFAULT"
+# OracleType
+data_type = 1
+precision = 0
+scale = 0
+charset = 1
+charset_form = 1
+max_len = 9
+constraints = 1

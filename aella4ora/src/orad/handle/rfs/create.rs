@@ -1,12 +1,12 @@
 use std::path::Path;
 
-use oracle_common::packets::{
+use oracle_common::{packets::{
     PacketContext,
     data::{
         function::rfs::RFSMessage,
         rfx::{ParameterRFXMessage, RfxMode},
     },
-};
+}};
 use tokio::{fs, io::AsyncWrite};
 
 use crate::{

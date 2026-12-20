@@ -201,6 +201,8 @@ pub struct Connection<T: AsyncWrite + Unpin> {
     pub rfs_stream_mode: bool,
     // 基础消息的长度
     pub rfs_message_len: Option<usize>,
+    // 缓冲区大小
+    pub rfs_buffer_len: Option<usize>,
 
     // 是否关闭，after CloseCursorsMessage
     pub is_close_cursors: bool,
@@ -224,6 +226,7 @@ impl<T: AsyncWrite + Unpin> Connection<T> {
             rfs_mode: None,
             rfs_stream_mode: false,
             rfs_message_len: None,
+            rfs_buffer_len: None,
             max_buf_init_size: conn_buf_init_size.saturating_mul(10),
             is_close_cursors: false,
             shutdown_mode: None,

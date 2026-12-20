@@ -97,8 +97,8 @@ base = 1
 
 [root]
 # level = "debug"
-# level = "info"
-level = "trace"
+level = "info"
+# level = "trace"
 # appenders = [ "file" ]
 appenders = [ "file", "stdout"]
 

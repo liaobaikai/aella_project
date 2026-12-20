@@ -8,15 +8,13 @@ impl From<oracle_common::error::Error> for Error {
     }
 }
 
-
-
 #[derive(Debug, Error)]
 pub enum Error {
     // 00001-10000 Use list:
     //   00001-00099: Aella Server errors
     //   00100-00199: Parameter errors
     //   00200-10000: reserved.
-    
+
     // ======================================
     // Aella Server errors
     // ======================================
@@ -30,14 +28,8 @@ pub enum Error {
     #[error("ALA-00007: password file {0} not found")]
     PasswordFileNotFound(String),
 
-    #[error(
-        "ALA-00008: invalid password file size for password file '{file}': expected {expected:?}, got {actual:?}"
-    )]
-    InvalidPasswordFileSize {
-        file: String,
-        expected: usize,
-        actual: usize,
-    },
+    #[error("ALA-00008: invalid password file size for password file '{file}': expected {expected:?}, got {actual:?}")]
+    InvalidPasswordFileSize { file: String, expected: usize, actual: usize },
 
     #[error("ALA-00009: password file '{file}' too large, size {size}")]
     PasswordFileTooLarge { file: String, size: u64 },
@@ -62,9 +54,7 @@ pub enum Error {
     #[error("ALA-00014: Failed to parse TNS string: {0}")]
     TNSConnectDescriptorParseFailed(String),
 
-    #[error(
-        "ALA-00015: listener {port} does not currently know of service {service_name:?} requested in connect descriptor"
-    )]
+    #[error("ALA-00015: listener {port} does not currently know of service {service_name:?} requested in connect descriptor")]
     UnknownService { service_name: String, port: u16 },
 
     #[error("ALA-00016: violated protocol: expected {expected}, got {actual}")]
@@ -105,13 +95,11 @@ pub enum Error {
     // #[error("ALA-00027: invalid password: {0}")]
     // InvalidPassword(String),
 
-
     // #[error("ALA-00017: unexpected message: phase={phase}, message={message}")]
     // UnexpectedMessage {
     //     phase: ConnectionLifecycle,
     //     message: Message,
     // },
-
     #[allow(unused)]
     #[error("ALA-80001: parse error: {0} not supported")]
     NotSupported(String),
@@ -170,7 +158,6 @@ pub enum Error {
     #[error("ALA-90001: DGID mismatch between destination setting and target database")]
     InvalidDGID(u32),
 
-
     #[error("ALA-90003: decompress error: {0}")]
     CodecDecompressError(String),
 
@@ -227,4 +214,8 @@ pub enum Error {
     DirCreateError(String, anyhow::Error),
     #[error("ALA-95008: file rename failed: {0}: {1}")]
     FileRenameError(String, anyhow::Error),
+
+    // 只是一个告警
+    #[error("ALA-00000")]
+    RFSWriteLongWarn,
 }

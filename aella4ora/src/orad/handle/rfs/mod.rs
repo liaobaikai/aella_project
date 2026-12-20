@@ -421,14 +421,14 @@ impl RFSStreamHandler {
                         writer.with_buffer_length(message.len());
                     }
 
-                    let (is_fill, remaining_len) = writer.write(&message).await?;
+                    let (is_fill, written_bytes) = writer.write(&message).await?;
                     if is_fill {
-                        // true  remaining_data_len>0: 剩余多少字节
-                        // true  remaining_data_len=0: 全部用完
-                        // false remaining_data_len>0: 不存在该场景
-                        // false remaining_data_len=0: 全部用完
-                        if remaining_len > 0 {
-                            debug!(sid, "data fill, remaining_len: {:?}", message.len().saturating_sub(remaining_len));
+                        // true  written_bytes>0: 已用多少字节
+                        // true  written_bytes=0: 全部用完
+                        // false written_bytes>0: 不存在该场景
+                        // false written_bytes=0: 全部用完
+                        if written_bytes < message.len() {
+                            debug!(sid, "data fill, remaining_len: {:?}", message.len().saturating_sub(written_bytes));
                         } else {
                             debug!(sid, "data fill, all");
                         }

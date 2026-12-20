@@ -3,6 +3,7 @@
 //!  ----
 pub mod cols;
 pub mod tab;
+pub mod schemas;
 
 use std::collections::HashMap;
 

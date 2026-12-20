@@ -56,6 +56,7 @@ sysinfo = { workspace = true }
 saturating = "0.1.0"
 # ogrcc = {path = "../ogrcc", features = ["openEuler"]}
 # cargo update -p oracle_common
+# oracle_common = { path = "/Users/lbk/oracle_common"}  # private 
 oracle_common = { git = "ssh://git@github.com/liaobaikai/oracle_common.git" }  # private 
 inflate = "0.4.5"
 ipnetwork = "0.21.1"

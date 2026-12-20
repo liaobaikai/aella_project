@@ -10,11 +10,16 @@ use oracle_common::{
 use tokio::io::AsyncWrite;
 
 use crate::{
-    debug, error::{Error, Result}, orad::{
-        conn::Connection, global_locks::PENDING_SHUTDOWN_USER_SID, handle::{
-            ConnectionPhase, DataHandler, FunctionHandler, PiggybackHandler, function::CoordinateFunctionHandler, iov::IoVectorHandler, piggyback::CoordinatePiggybackHandler,
+    debug,
+    error::{Error, Result},
+    orad::{
+        conn::Connection,
+        global_locks::PENDING_SHUTDOWN_USER_SID,
+        handle::{
+            ConnectionPhase, DataHandler, FunctionHandler, PiggybackHandler, function::CoordinateFunctionHandler, iov::IoVectorHandler,
+            piggyback::CoordinatePiggybackHandler,
         },
-    }, warn,
+    },
 };
 
 // Data Message
@@ -59,15 +64,15 @@ impl DataHandler for CoordinateDataHandler {
                 let packet_data = packet.data();
                 let packet_data_len = packet_data.len();
                 let is_fill = packet_data_len >= remaining_data_len;
-                if is_fill {
-                    data.extend_from_slice(&packet_data[..remaining_data_len]);
-                    if packet_data_len > remaining_data_len {
-                        // 基本上不会进来
-                        warn!(sid, "Data Corruption: {:?}", &packet_data[remaining_data_len..]);
-                    }
-                } else {
-                    data.extend_from_slice(packet_data);
-                }
+                // if is_fill {
+                //     data.extend_from_slice(&packet_data[..remaining_data_len]);
+                //     if packet_data_len > remaining_data_len {
+                //         // 基本上不会进来
+                //         warn!(sid, "Data Corruption: {:?}", &packet_data[remaining_data_len..]);
+                //     }
+                // } else {
+                data.extend_from_slice(packet_data);
+                // }
                 debug!(
                     sid,
                     "data_size: {}, buff_len: {}, is_fill: {}",
@@ -109,12 +114,44 @@ impl DataHandler for CoordinateDataHandler {
             }
         }
         // ========================= RFSWrite 预处理完成 =====================================
-
+        // 是否大数据包
+        let mut is_long_block_flag = false;
         match packet.read_data(ctx)? {
-            PacketData::IoVector(message) => IoVectorHandler::default().handle(conn, sid, message, ctx).await,
-            PacketData::Function(message) => CoordinateFunctionHandler::default().handle(conn, sid, message, ctx).await,
-            PacketData::Piggyback(message) => CoordinatePiggybackHandler::default().handle(conn, sid, message, ctx).await,
-            _ => Ok(ConnectionPhase::Data(self)),
+            PacketData::IoVector(message) => return IoVectorHandler::default().handle(conn, sid, message, ctx).await,
+            PacketData::Function(message) => {
+                let result = CoordinateFunctionHandler::default().handle(conn, sid, message, ctx).await;
+                is_long_block_flag = match result {
+                    Err(Error::RFSWriteLongWarn) if let Some(RFSMod::Write) = conn.rfs_mode => true,
+                    _ => return result,
+                };
+            }
+            PacketData::Piggyback(message) => {
+                let result = CoordinatePiggybackHandler::default().handle(conn, sid, message, ctx).await;
+                is_long_block_flag = match result {
+                    Err(Error::RFSWriteLongWarn) if let Some(RFSMod::Write) = conn.rfs_mode => true,
+                    _ => return result,
+                };
+            }
+            _ => {}
         }
+
+        if is_long_block_flag {
+            if let Some(rfs_message_len) = conn.rfs_message_len {
+                let buffer_length = conn.rfs_buffer_len.unwrap_or_default();
+                if buffer_length > 0 {
+                    let expected_data_size = 3 + rfs_message_len + buffer_length;
+                    self.expected_data_size = expected_data_size;
+                    let mut data = packet.data().to_vec();
+                    data.reserve(expected_data_size);
+                    self.data = Some(data);
+                    debug!(sid, "RFSWriteLongWarn: data_size: {} too short", expected_data_size);
+                    debug!(
+                        sid,
+                        "rfs_message_len: {}, buffer_length: {}, data_size: {}", rfs_message_len, buffer_length, expected_data_size
+                    );
+                }
+            }
+        }
+        Ok(ConnectionPhase::Data(self))
     }
 }

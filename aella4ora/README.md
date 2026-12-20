@@ -139,7 +139,7 @@ vi tnsnames.ora
 --添加如下内容，HOST按实际情况修改
 aella=
  (DESCRIPTION =
-   (ADDRESS = (PROTOCOL = TCP)(HOST = xxx.xxx.xxx.xxx)(PORT = 9527))
+   (ADDRESS = (PROTOCOL = TCP)(HOST = 192.168.1.142)(PORT = 9527))
    (CONNECT_DATA =
      (SERVER = DEDICATED)
      (SERVICE_NAME = aella)
@@ -184,6 +184,7 @@ select PASSWORD from sys.user$ where NAME = 'SYS';
 场景1：仅aella一个备节点
 ```
 ALTER SYSTEM SET log_archive_config='DG_CONFIG=(oradb,aella)' SCOPE=BOTH SID='*';
+ALTER SYSTEM SET log_archive_config='DG_CONFIG=(ORCL,aella)' SCOPE=BOTH SID='*';
 --禁用压缩、同步
 ALTER SYSTEM SET log_archive_dest_2='SERVICE=aella COMPRESSION=DISABLE LGWR  NET_TIMEOUT=60 SYNC   AFFIRM VALID_FOR=(ONLINE_LOGFILES,PRIMARY_ROLE) DB_UNIQUE_NAME=aella' SCOPE=BOTH SID='*';
 --启用压缩、同步

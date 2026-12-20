@@ -193,37 +193,35 @@ impl FileWriter {
         self.seq != self.csq
     }
 
-    // return: remaining_len: 0
+    // return: is_fill, written_bytes
     pub async fn write(&mut self, data: &[u8]) -> Result<(bool, usize)> {
         // 还需要多少字节
-        let mut remaining_data_len = self.buffer_length.saturating_sub(self.buffer.len());
+        let remaining_data_len = self.buffer_length.saturating_sub(self.buffer.len());
         // 填充多少字节
         let data_len = data.len();
 
-        let is_fill = if data_len >= remaining_data_len {
+        let (is_fill, written_bytes) = if data_len >= remaining_data_len {
             debug!(self.session_id, "write: {:?}", remaining_data_len);
             self.buffer.extend_from_slice(&data[..remaining_data_len]);
             // 写入并刷盘
             self.write_and_flush().await?;
-            true
+            (true, remaining_data_len)
         } else {
             debug!(self.session_id, "write: {:?}", data_len);
             self.buffer.extend_from_slice(data);
-            false
+            (false, data_len)
         };
 
-        // 重新计算剩余字节
-        remaining_data_len = remaining_data_len.saturating_sub(data_len);
         debug!(
             self.session_id,
-            "writer::write: is_fill: {}, remaining_len: {}", is_fill, remaining_data_len
+            "writer::write: is_fill: {}, written_bytes: {}", is_fill, written_bytes
         );
 
         // true  remaining_data_len>0: 剩余多少字节
         // true  remaining_data_len=0: 全部用完
         // false remaining_data_len>0: 不存在该场景
         // false remaining_data_len=0: 全部用完
-        Ok((is_fill, remaining_data_len))
+        Ok((is_fill, written_bytes))
     }
 
     // 写入并刷盘

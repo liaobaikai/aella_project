@@ -1,5 +1,5 @@
 ["V$PARAMETER"]
-comment = "参数表"
+comment = "global parameters"
 object_id = 1
 
 [["V$PARAMETER".cols]]

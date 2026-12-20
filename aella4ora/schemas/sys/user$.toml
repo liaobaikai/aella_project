@@ -1,0 +1,52 @@
+["USER$"]
+comment = "global users"
+object_id = 2
+
+[["USER$".cols]]
+column_id = 0
+column_name = "USER#"
+# OracleType
+data_type = 2
+precision = 38
+scale = 0
+charset = 0
+charset_form = 0
+max_len = 0
+constraints = 1
+
+[["USER$".cols]]
+column_id = 1
+column_name = "NAME"
+# OracleType
+data_type = 1
+precision = 0
+scale = 0
+charset = 1
+charset_form = 1
+max_len = 128
+constraints = 1
+
+[["USER$".cols]]
+column_id = 2
+column_name = "TYPE#"
+# OracleType
+data_type = 2
+precision = 38
+scale = 0
+charset = 0
+charset_form = 0
+max_len = 0
+constraints = 1
+
+[["USER$".cols]]
+column_id = 3
+column_name = "PASSWORD"
+# OracleType
+data_type = 1
+precision = 0
+scale = 0
+charset = 1
+charset_form = 1
+max_len = 4000
+constraints = 0
+

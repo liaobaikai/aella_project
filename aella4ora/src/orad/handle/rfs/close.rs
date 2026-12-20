@@ -137,7 +137,7 @@ impl RFSHandler for RFSCloseHandler {
             *message.rfscpid,
             if writer.is_arc() { 1 } else { 0 },
             if is_sync { 1 } else { 0 },
-            if writer.comp { 1 } else { 0 },
+            to_cmp_string(message.rfscmp.and_then(|s| Some(*s))),
             secs,
             if net_read == 100.0 {
                 100.0 - io_write - decompressed - net_write
